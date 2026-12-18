@@ -131,6 +131,28 @@ class ReleaseFeedTest {
     }
 
     @Test
+    fun offersANewerKernoxDebugReleaseToAnOlderKernoxDebugBuild() {
+        val json = feed(
+            release("v0.3.5-beta.5-kernox.2", assetNames = listOf("KERNOX-0.3.5-beta.5-kernox.2-debug.apk")),
+        )
+        val update = ReleaseFeed.newest(json, version("0.3.5-beta.5"), debugBuild = true)
+        assertNotNull(update)
+        assertEquals("0.3.5-beta.5-kernox.2", update!!.version)
+        assertEquals(
+            "https://github.com/1337Xcode/AimBuddy/releases/download/v0.3.5-beta.5-kernox.2/KERNOX-0.3.5-beta.5-kernox.2-debug.apk",
+            update.apkUrl,
+        )
+    }
+
+    @Test
+    fun doesNotOfferAKernoxReleaseMatchingTheInstalledVersion() {
+        val json = feed(
+            release("v0.3.5-beta.5-kernox.2", assetNames = listOf("KERNOX-0.3.5-beta.5-kernox.2-debug.apk")),
+        )
+        assertNull(ReleaseFeed.newest(json, version("0.3.5-beta.5-kernox.2"), debugBuild = true))
+    }
+
+    @Test
     fun refusesAnswersThatAreNotAListOfReleases() {
         for (text in listOf("", "{}", "Not Found", "{\"message\": \"API rate limit exceeded\"}")) {
             try {

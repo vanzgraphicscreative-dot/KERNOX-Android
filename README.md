@@ -20,6 +20,7 @@ On-device computer vision that finds players in a game and steers the view towar
 - **Reliable key entry** — the activation screen has a **Paste key from clipboard** button and turns off keyboard autocorrect; pasted headers, line breaks, lookalike dashes and trailing text are tolerated. `kernox-keygen.mjs key` and `verify` check that the local private key matches the public key embedded in the app, so a mismatched key pair is reported before a key is handed out.
 - **Settings → License** shows the current plan and time left, with a button to enter another key (a new key extends the current expiry).
 - **GitHub Actions** — `.github/workflows/kernox-build.yml` runs the unit tests and builds a debug APK on every push (artifact `kernox-debug-apk`).
+- **Automatic updates** - KERNOX checks its own GitHub Releases on start and on resume, downloads and verifies a newer `-debug.apk` by itself and opens Android's installer (allow KERNOX to install apps once). A scheduled workflow (`.github/workflows/kernox-sync-upstream.yml`) merges every new AimBuddy release into KERNOX, bumps the version and publishes a new release, so AimBuddy updates reach KERNOX without manual work; see [docs/KERNOX_UPDATES.md](docs/KERNOX_UPDATES.md).
 
 > **Fair use / anti-cheat note:** KERNOX uses accessibility, MediaProjection screen capture, an overlay and Shizuku, which anti-cheat systems can detect. Use a burner account and test in a bot lobby first.
 
@@ -541,7 +542,7 @@ The app carries no model: the APK is about 10.6 MB, 2.9 MB of it LiteRT for `.tf
 
 AimBuddy General 2 is made for phones first. It learned from Free Fire and PUBG Mobile footage and from four PC shooters, and it has a class for the player's own character, which the app leaves out. It reads the same 256 px square as version 1 and takes as long (8.1 ms a frame against 8.6 ms on a laptop processor, the two run in turn). It was judged on 602 views from Free Fire and PUBG Mobile videos it never saw, with 57 players in them counted by eye. At the default confidence it found 30 of the players, where version 1 found 13 and sunxds 17. It boxed the player's own character in none of the views, where version 1 did in 111, and it drew 6 boxes on things that are not people (a pylon, a distant car and a figure painted on a car), where version 1 drew 2. On the test pictures of four PC sets, which come from the same games it trained on, it found 86% of the players in CS:GO, 78% in Apex Legends, 97% in Halo Infinite and 68% in Far Cry 6, where version 1 found 18%, 5%, 0% and 58%. [docs/Training.md](docs/Training.md#aimbuddy-general-one-model-for-every-shooter) says how it is built and judged.
 
-The app also reads the project's GitHub releases and offers a newer build of itself, and installs it only if it passes every check:
+The app also reads the project's GitHub releases and offers a newer build of itself, and installs it only if it passes every check. For KERNOX, an automatic check downloads the newer APK straight away and opens the installer when the app is in the foreground and the assist is off; [docs/KERNOX_UPDATES.md](docs/KERNOX_UPDATES.md) describes the release pipeline that mirrors AimBuddy releases into KERNOX:`
 
 ```mermaid
 flowchart LR
@@ -633,6 +634,8 @@ Each change below was measured when it was made, and the figures are in the [cha
 5. Press Start, then switch to your game. Switch steering on from the second tab of the in-game menu once you are in the game.
 
 Releases before 0.3.5-beta.1 cannot update themselves, so install that one by hand; later ones arrive in the app.
+
+For KERNOX, install the latest `KERNOX-<version>-debug.apk` from [KERNOX releases](https://github.com/vanzgraphicscreative-dot/KERNOX-Android/releases) once. After that, open KERNOX and it checks for a newer KERNOX release by itself, downloads and verifies it, and opens Android's installer. The first time, allow KERNOX to install apps when Android asks; updates are never installed while the assist is running.
 
 ## Build and test
 

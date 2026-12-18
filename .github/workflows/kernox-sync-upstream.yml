@@ -1,0 +1,229 @@
+name: KERNOX Sync Upstream & Release
+
+# When AimBuddy (1337Xcode/AimBuddy) publishes a new release, merge it into KERNOX,
+# bump the KERNOX version, build the signed debug APK and publish a GitHub Release.
+# Phones running KERNOX read that release through the in-app updater and fetch it
+# automatically. Run it by hand from the Actions tab with "bump" to publish a
+# KERNOX-only release of the current main branch without waiting for upstream.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Release the current main branch even when AimBuddy has no new release'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kernox-release
+  cancel-in-progress: false
+
+jobs:
+  sync-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check the latest AimBuddy release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUMP: ${{ inputs.bump }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh api repos/1337Xcode/AimBuddy/releases/latest --jq .tag_name)
+          SYNCED=$(tr -d '\r\n' < .github/upstream-synced.txt 2>/dev/null || true)
+          NEW_UPSTREAM=false
+          if [ -n "${TAG}" ] && [ "${TAG}" != "${SYNCED}" ]; then
+            NEW_UPSTREAM=true
+          fi
+          SKIP=true
+          if [ "${NEW_UPSTREAM}" = "true" ]; then
+            SKIP=false
+          elif [ "${BUMP:-false}" = "true" ]; then
+            SKIP=false
+            echo "Manual bump requested; releasing current main without a new upstream release."
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "synced=${SYNCED}" >> "$GITHUB_OUTPUT"
+          echo "new_upstream=${NEW_UPSTREAM}" >> "$GITHUB_OUTPUT"
+          echo "skip=${SKIP}" >> "$GITHUB_OUTPUT"
+          if [ "${SKIP}" = "true" ]; then
+            echo "Already synced AimBuddy ${TAG}; nothing to do."
+          else
+            echo "New AimBuddy release: ${TAG} (last synced: ${SYNCED:-none})"
+          fi
+
+      - name: Merge the AimBuddy release into KERNOX
+        if: steps.upstream.outputs.new_upstream == 'true'
+        env:
+          TAG: ${{ steps.upstream.outputs.tag }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/1337Xcode/AimBuddy.git
+          git fetch --no-tags upstream "refs/tags/${TAG}"
+          MERGE_COMMIT=$(git rev-parse "FETCH_HEAD^{commit}")
+          # Prefer KERNOX's side where upstream edited the same lines; everything else
+          # upstream changed or added is merged normally.
+          git merge --no-edit -X ours -m "Sync AimBuddy ${TAG} into KERNOX" "${MERGE_COMMIT}"
+
+      - name: Bump the KERNOX version
+        id: version
+        if: steps.upstream.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.upstream.outputs.tag }}
+          NEW_UPSTREAM: ${{ steps.upstream.outputs.new_upstream }}
+        run: |
+          set -euo pipefail
+          CURRENT_CODE=$(grep -E '^aimbuddy\.versionCode=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]')
+          NEW_CODE=$((CURRENT_CODE + 1))
+          if [ "${NEW_UPSTREAM}" = "true" ]; then
+            NEW_VERSION="${TAG#v}-kernox.1"
+            printf '%s\n' "${TAG}" > .github/upstream-synced.txt
+          else
+            CURRENT_NAME=$(grep -E '^aimbuddy\.versionName=' gradle.properties | head -n1 | cut -d= -f2- | tr -d '[:space:]')
+            NEW_VERSION=$(python3 - "${CURRENT_NAME}" <<'PY'
+          import re, sys
+          current = sys.argv[1]
+          match = re.match(r'^(.*-kernox\.)(\d+)$', current)
+          if match:
+              print(f"{match.group(1)}{int(match.group(2)) + 1}")
+          else:
+              print(f"{current}-kernox.1")
+          PY
+          )
+          fi
+          python3 - "${NEW_VERSION}" "${NEW_CODE}" <<'PY'
+          import re, sys
+          version, code = sys.argv[1], sys.argv[2]
+          path = 'gradle.properties'
+          text = open(path, encoding='utf-8').read()
+          text = re.sub(r'(?m)^aimbuddy\.versionName=.*$', f'aimbuddy.versionName={version}', text)
+          text = re.sub(r'(?m)^aimbuddy\.versionCode=.*$', f'aimbuddy.versionCode={code}', text)
+          open(path, 'w', encoding='utf-8').write(text)
+          PY
+          echo "version=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "code=${NEW_CODE}" >> "$GITHUB_OUTPUT"
+          echo "KERNOX version ${NEW_VERSION} (versionCode ${NEW_CODE})"
+
+      - name: Set up JDK 17
+        if: steps.upstream.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        if: steps.upstream.outputs.skip != 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;36.0.0 ndk;29.0.13113456 cmake;3.22.1'
+
+      - name: Cache Gradle
+        if: steps.upstream.outputs.skip != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
+
+      # The keystore must be the same one that signed the KERNOX already installed on
+      # phones; otherwise Android refuses the download with "signed with another key".
+      - name: Decode the signing keystore
+        id: keystore
+        if: steps.upstream.outputs.skip != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KERNOX_KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::Missing repository secret KERNOX_KEYSTORE_BASE64; cannot sign an APK that updates existing installs."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kernox.keystore"
+          echo "path=$RUNNER_TEMP/kernox.keystore" >> "$GITHUB_OUTPUT"
+
+      - name: Test and build the debug APK
+        if: steps.upstream.outputs.skip != 'true'
+        env:
+          AIMBUDDY_KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          AIMBUDDY_KEYSTORE_PASSWORD: ${{ secrets.KERNOX_KEYSTORE_PASSWORD }}
+          AIMBUDDY_KEY_ALIAS: ${{ secrets.KERNOX_KEY_ALIAS }}
+          AIMBUDDY_KEY_PASSWORD: ${{ secrets.KERNOX_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon testDebugUnitTest assembleDebug
+
+      - name: Name and inspect the APK
+        id: apk
+        if: steps.upstream.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          APK="KERNOX-${VERSION}-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/$APK"
+          echo "path=$RUNNER_TEMP/$APK" >> "$GITHUB_OUTPUT"
+          echo "name=$APK" >> "$GITHUB_OUTPUT"
+          ls -lh "$RUNNER_TEMP/$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/$APK" | head -n 5
+
+      - name: Commit, tag and publish the release
+        if: steps.upstream.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NEW_UPSTREAM: ${{ steps.upstream.outputs.new_upstream }}
+          TAG: ${{ steps.upstream.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          APK_PATH: ${{ steps.apk.outputs.path }}
+          APK_NAME: ${{ steps.apk.outputs.name }}
+        run: |
+          set -euo pipefail
+          RELEASE_TAG="v${VERSION}"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No file changes to commit."
+          else
+            git commit -m "Sync AimBuddy ${TAG} and release KERNOX ${VERSION}"
+          fi
+          git tag "$RELEASE_TAG"
+          git push origin main
+          git push origin "$RELEASE_TAG"
+          {
+            echo "KERNOX ${VERSION} (debug APK) for Android 11+ arm64 phones. Package: \`com.kernox.debug\`; label on the phone: **KERNOX**."
+            echo
+            echo "**Updating:** open KERNOX, or wait until you open it - the app checks this Releases list, downloads the \`-debug.apk\` automatically, verifies its SHA-256, package, version and signing certificate, then hands it to Android's installer. Allow KERNOX to install apps once when Android asks."
+            echo
+            if [ "${NEW_UPSTREAM}" = "true" ]; then
+              echo "KERNOX has been rebuilt from the AimBuddy ${TAG} release (https://github.com/1337Xcode/AimBuddy/releases/tag/${TAG}). Changes from that release:"
+              echo
+              gh api repos/1337Xcode/AimBuddy/releases/latest --jq .body || true
+              echo
+            else
+              echo "KERNOX-only update of the current main branch."
+              echo
+            fi
+            echo "**Models** are not inside the APK - download \"AimBuddy General\" in the app under Models."
+            echo
+            echo "Based on AimBuddy (https://github.com/1337Xcode/AimBuddy). Free and open source under the AimBuddy Community Free Use License - see LICENSE and NOTICE in the repository. Do not sell keys or access."
+          } > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$RELEASE_TAG" "$APK_PATH" \
+            --title "KERNOX ${VERSION} (debug APK)" \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --prerelease
+          echo "Published release ${RELEASE_TAG}"

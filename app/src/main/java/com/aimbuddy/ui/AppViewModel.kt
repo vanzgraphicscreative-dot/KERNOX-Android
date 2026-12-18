@@ -180,9 +180,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val _autoUpdateCheck = MutableStateFlow(preferences.getBoolean(KEY_AUTO_UPDATE_CHECK, true))
     val autoUpdateCheck: StateFlow<Boolean> = _autoUpdateCheck.asStateFlow()
 
-    // Said once when a download has been checked, so the screen can open the installer without another tap.
-    private val _installRequests = MutableSharedFlow<UpdateStatus.ReadyToInstall>(extraBufferCapacity = 1)
-    val installRequests: SharedFlow<UpdateStatus.ReadyToInstall> = _installRequests.asSharedFlow()
+    /** When the update check last ran, so automatic checks on resume do not hammer GitHub. */
+    private var lastUpdateCheckAt = 0L
 
     private var saveJob: Job? = null
     private val cancelRequested = AtomicBoolean(false)
@@ -237,26 +236,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Looks on GitHub for a newer version. The check that runs by itself happens once each time the
-     * app starts, and only when the player allows it; the player can ask for one at any time.
+     * Looks on GitHub for a newer version. When automatic updates are allowed, the check runs when
+     * the app starts and again when it comes back to the foreground (at most every
+     * [AUTO_RECHECK_MS]); a newer build is then downloaded and verified without another tap. The
+     * player can ask for a check at any time from Settings.
      */
     fun checkForUpdate(manual: Boolean) {
         val current = UpdateState.status.value
         val busy = current is UpdateStatus.Checking || current is UpdateStatus.Downloading ||
             current is UpdateStatus.ReadyToInstall || current is UpdateStatus.Installing
-        if (busy || (!manual && (!_autoUpdateCheck.value || current !is UpdateStatus.Unknown))) {
-            return
+        if (busy) return
+        if (!manual) {
+            if (!_autoUpdateCheck.value) return
+            val now = SystemClock.elapsedRealtime()
+            if (current !is UpdateStatus.Unknown && now - lastUpdateCheckAt < AUTO_RECHECK_MS) return
         }
+        lastUpdateCheckAt = SystemClock.elapsedRealtime()
         UpdateState.set(UpdateStatus.Checking)
         work.launch {
             val result = withContext(Dispatchers.IO) { runCatching { updater.findUpdate() } }
             result.exceptionOrNull()?.let { Log.w(TAG, "The update check failed: ${it.message}", it) }
-            UpdateState.set(
-                result.fold(
-                    { info -> if (info != null) UpdateStatus.Available(info) else UpdateStatus.UpToDate },
-                    { UpdateStatus.Failed(UpdateProblem.UNREACHABLE, null) },
-                )
-            )
+            val info = result.getOrNull()
+            if (result.isFailure) {
+                UpdateState.set(UpdateStatus.Failed(UpdateProblem.UNREACHABLE, null))
+            } else if (info != null) {
+                UpdateState.set(UpdateStatus.Available(info))
+                // Automatic checks also fetch the update; the screen hands it to the installer when it is verified.
+                if (!manual) startUpdate()
+            } else {
+                UpdateState.set(UpdateStatus.UpToDate)
+            }
         }
     }
 
@@ -273,9 +282,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 runCatching { updater.download(info) { progress -> UpdateState.set(UpdateStatus.Downloading(info, progress)) } }
             }
             result.onSuccess { file ->
-                val ready = UpdateStatus.ReadyToInstall(info, file)
-                UpdateState.set(ready)
-                _installRequests.tryEmit(ready)
+                UpdateState.set(UpdateStatus.ReadyToInstall(info, file))
             }.onFailure { error ->
                 Log.w(TAG, "The update could not be downloaded: ${error.message}", error)
                 val problem = when (error) {
@@ -719,6 +726,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         const val KEY_LEGACY_BIN = "model_bin_path"
         const val SETTINGS_FILE = "settings.cfg"
         const val SAVE_DELAY_MS = 400L
+        const val AUTO_RECHECK_MS = 10 * 60 * 1000L
         const val PROGRESS_INTERVAL_MS = 250L
         const val MODEL_DESCRIPTION_FILE = "model.json"
         const val MAX_DESCRIPTION_BYTES = 256 * 1024

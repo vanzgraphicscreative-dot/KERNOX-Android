@@ -41,7 +41,26 @@ jobs:
           chmod +x ./gradlew
           ./gradlew --no-daemon testDebugUnitTest
 
+      # When the repository has the KERNOX signing secrets, sign the debug APK with
+      # the same key as the published releases so it installs over an older KERNOX.
+      - name: Decode signing keystore (optional)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KERNOX_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "${KEYSTORE_BASE64:-}" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/kernox.keystore"
+            echo "path=$RUNNER_TEMP/kernox.keystore" >> "$GITHUB_OUTPUT"
+          else
+            echo "path=" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Debug APK
+        env:
+          AIMBUDDY_KEYSTORE_FILE: ${{ steps.keystore.outputs.path }}
+          AIMBUDDY_KEYSTORE_PASSWORD: ${{ secrets.KERNOX_KEYSTORE_PASSWORD }}
+          AIMBUDDY_KEY_ALIAS: ${{ secrets.KERNOX_KEY_ALIAS }}
+          AIMBUDDY_KEY_PASSWORD: ${{ secrets.KERNOX_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleDebug
 
       - name: Upload APK

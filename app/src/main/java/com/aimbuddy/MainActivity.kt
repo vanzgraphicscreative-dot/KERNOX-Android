@@ -37,6 +37,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +53,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimbuddy.license.ActivationResult
 import com.aimbuddy.license.LicenseError
@@ -209,6 +211,8 @@ class MainActivity : AppCompatActivity() {
         refreshTouchAccess()
         viewModel.refreshSettings()
         viewModel.refreshModels()
+        // Also look for a newer KERNOX release when the app comes back to the foreground (rate-limited in the view model).
+        viewModel.checkForUpdate(manual = false)
     }
 
     override fun onStop() {
@@ -267,18 +271,38 @@ class MainActivity : AppCompatActivity() {
         val snackbar = remember { SnackbarHostState() }
         val context = LocalContext.current
 
+        // Whether this screen is in the foreground. A verified update opens the installer by itself only
+        // then, and only while the assist is off: an update must never replace the app under a game.
+        var resumed by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+        DisposableEffect(lifecycle) {
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_RESUME -> resumed = true
+                    Lifecycle.Event.ON_PAUSE -> resumed = false
+                    else -> Unit
+                }
+            }
+            lifecycle.addObserver(observer)
+            onDispose { lifecycle.removeObserver(observer) }
+        }
+        // Each verified update is offered to the installer once, so coming back without granting the
+        // install permission does not reopen the permission page in a loop. The banner still offers Install.
+        var installOfferedFor by rememberSaveable { mutableStateOf("") }
+
         LaunchedEffect(Unit) {
             viewModel.messages.collect { message ->
                 snackbar.showSnackbar(context.getString(message.resId, *message.args.toTypedArray()))
             }
         }
-        LaunchedEffect(Unit) {
-            // The installer opens by itself only while the player is looking at AimBuddy and the assist is off:
-            // an update replaces the app, and that must never happen under a game. Otherwise the banner offers Install.
-            viewModel.installRequests.collect {
-                if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && !AssistState.state.value.isActive) {
-                    beginInstall(it)
-                }
+        LaunchedEffect(updateStatus, snapshot.isActive, resumed) {
+            val ready = updateStatus as? UpdateStatus.ReadyToInstall
+            if (ready == null) {
+                installOfferedFor = ""
+                return@LaunchedEffect
+            }
+            if (resumed && !snapshot.isActive && installOfferedFor != ready.info.version) {
+                installOfferedFor = ready.info.version
+                beginInstall(ready)
             }
         }
         BackHandler(enabled = screen != Screen.HOME) { screen = if (screen == Screen.TOUCH) touchReturn else Screen.HOME }
@@ -604,7 +628,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    /** Hands a checked update to the installer, once the player has allowed AimBuddy to install apps. */
+    /** Hands a checked update to the installer, once the player has allowed KERNOX to install apps. */
     private fun beginInstall(ready: UpdateStatus.ReadyToInstall) {
         if (packageManager.canRequestPackageInstalls()) {
             viewModel.installUpdate(ready)

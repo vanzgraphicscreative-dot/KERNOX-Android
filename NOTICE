@@ -11,6 +11,15 @@ Original license: AimBuddy Community Free Use License v1.0 (see LICENSE)
 Changes made in KERNOX (2026-12-18)
 -----------------------------------
 
+- Fixed self-updates and connected them to AimBuddy releases: KERNOX release
+  tags now match the app version and every build bumps `versionCode`, so the
+  update is no longer rejected after 100% with "The download could not be
+  verified". Automatic update checks download and verify the APK, then open
+  Android's installer when the app is in the foreground and the assist is off.
+  Added `.github/workflows/kernox-sync-upstream.yml`, which merges each new
+  AimBuddy release into `main`, bumps the KERNOX version, builds/signs the debug
+  APK and publishes a GitHub Release that phones then update to; see
+  `docs/KERNOX_UPDATES.md`.
 - Renamed the app display name to KERNOX (also on debug builds) and updated
   user-visible strings, the in-game ImGui title and notifications; package id
   is now `com.kernox` (debug: `com.kernox.debug`).
