@@ -16,7 +16,7 @@ object AssistState {
     enum class Phase { IDLE, STARTING, RUNNING, STOPPING }
 
     /** Why a run ended when it was not the player's choice. The screen turns each into a sentence. */
-    enum class Failure { CAPTURE_DENIED, OVERLAY_DENIED, MODEL_FAILED, START_FAILED, CAPTURE_ENDED }
+    enum class Failure { CAPTURE_DENIED, OVERLAY_DENIED, MODEL_FAILED, START_FAILED, CAPTURE_ENDED, LICENSE_EXPIRED }
 
     /** How the touch helper, which adds the assist's finger to the touchscreen, is doing. */
     sealed interface Touch {

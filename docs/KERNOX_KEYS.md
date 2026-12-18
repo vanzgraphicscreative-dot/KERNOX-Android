@@ -60,12 +60,23 @@ working** until you paste the new public key into `License.kt` and rebuild the a
 
 Whitespace and line breaks are ignored when pasting. The key is case-sensitive after the `KX1.` prefix.
 
-## Limitations
+## Enforcement and limits
 
+- Time left is counted with Android's monotonic boot clock (`SystemClock.elapsedRealtime()`).
+  Moving the phone's date/time forwards or backwards while it stays on does not shorten or extend a
+  timed key or the free trial. After a reboot the wall clock accounts for the time the phone was
+  off; moving the clock back across a reboot never adds time, though time before that reboot may go
+  uncounted.
+- `AssistService` checks the license before starting and every 5 seconds while the assist runs, so
+  an expired key/trial stops the assist even when the app's screen is closed.
+- Used-key fingerprints and the trial-start marker are stored twice (in `kernox_license` and
+  `kernox_license_records`), and activation/trial writes are committed synchronously, so losing or
+  corrupting one preference file does not give out a fresh trial or make a spent key work again.
 - Offline keys are not tied to a phone. Anyone who receives a key can use it on another phone.
-- Someone with root access or who clears app data can erase the stored license/trial state.
-- For per-device limits or real anti-piracy you need an activation server; this implementation is an
-  offline gate suitable for beta testers, giveaways and casual distribution.
+- Someone with root access or who clears the app's data (Settings -> Apps -> KERNOX -> Storage ->
+  Clear data) can still erase both records. For per-device limits or real anti-piracy you need an
+  activation server; this implementation is an offline gate suitable for beta testers, giveaways
+  and casual distribution.
 
 ## License warning
 

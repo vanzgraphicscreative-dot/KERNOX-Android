@@ -102,6 +102,7 @@ private fun failureText(failure: AssistState.Failure): Int = when (failure) {
     AssistState.Failure.MODEL_FAILED -> R.string.model_failed
     AssistState.Failure.START_FAILED -> R.string.start_failed
     AssistState.Failure.CAPTURE_ENDED -> R.string.capture_ended
+    AssistState.Failure.LICENSE_EXPIRED -> R.string.license_expired
 }
 
 /**

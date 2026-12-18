@@ -16,6 +16,7 @@ On-device computer vision that finds players in a game and steers the view towar
 - **New app icon / cover** — a static violet gradient icon with a white K monogram, a monochrome themed icon, and an Android 12+ splash icon.
 - **Renamed to KERNOX** — launcher name, notifications, menu title, strings (English, Russian, Chinese) and log headers. Package id is `com.kernox` (`com.kernox.debug` for debug builds), so KERNOX installs beside the original AimBuddy.
 - **Product keys** — offline ECDSA P-256 signed keys with the plans **1-day trial**, **1 week**, **1 year** and **lifetime** (owner key, keep private), plus a one-time free 24-hour in-app trial. The app opens on an activation screen until a key or the trial is active. Keys are generated with `tools/kernox-keygen.mjs`; see [docs/KERNOX_KEYS.md](docs/KERNOX_KEYS.md).
+- **Expiry enforcement** — time left is counted on Android's monotonic boot clock, so changing the phone's date/time does not extend or shorten a key; the running assist service checks the license itself every 5 seconds (even when the app screen is closed); used-key and trial-start records are mirrored in a second private file. Clearing app data or root can still bypass any offline gate.
 - **Settings → License** shows the current plan and time left, with a button to enter another key (a new key extends the current expiry).
 - **GitHub Actions** — `.github/workflows/kernox-build.yml` runs the unit tests and builds a debug APK on every push (artifact `kernox-debug-apk`).
 

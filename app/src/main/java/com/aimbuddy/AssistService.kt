@@ -22,6 +22,7 @@ import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import com.aimbuddy.license.LicenseRepository
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.Executors
@@ -41,6 +42,9 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val worker = Executors.newSingleThreadExecutor { runnable -> Thread(runnable, "aimbuddy-assist-start") }
+
+    /** Checked here too, so an expired key or trial stops the assist even when the app's screen is closed. */
+    private lateinit var licenseRepository: LicenseRepository
 
     private var capture: CaptureSession? = null
     private var overlay: OverlayController? = null
@@ -67,6 +71,22 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
     }
     private val helperRestarts = RestartBudget(MAX_HELPER_RESTARTS, HELPER_RESTART_WINDOW_MS)
 
+    /** Ends the run as soon as the license or trial behind it is no longer active. */
+    private val licenseWatch = object : Runnable {
+        override fun run() {
+            if (!running) {
+                return
+            }
+            if (!licenseRepository.status().active) {
+                Log.w(TAG, "License is no longer active; stopping the assist")
+                shutdown(AssistState.Failure.LICENSE_EXPIRED)
+                Toast.makeText(applicationContext, R.string.license_expired, Toast.LENGTH_LONG).show()
+                return
+            }
+            mainHandler.postDelayed(this, LICENSE_WATCH_MS)
+        }
+    }
+
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {}
         override fun onDisplayRemoved(displayId: Int) {}
@@ -79,6 +99,11 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
 
     /** The display's size and turn, and the panel's size as it was built (larger than the display after `wm size`). */
     private data class DisplayShape(val width: Int, val height: Int, val rotation: Int, val panelWidth: Int, val panelHeight: Int)
+
+    override fun onCreate() {
+        super.onCreate()
+        licenseRepository = LicenseRepository(applicationContext)
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -115,9 +140,18 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
             Log.i(TAG, "Start ignored: already running")
             return
         }
+        if (!licenseRepository.status().active) {
+            Log.w(TAG, "Start refused: license is not active")
+            AssistState.setTouch(AssistState.Touch.Off)
+            AssistState.set(AssistState.Phase.IDLE, AssistState.Failure.LICENSE_EXPIRED)
+            leaveForeground()
+            return
+        }
         running = true
         AssistState.set(AssistState.Phase.STARTING)
         AssistState.setTouch(AssistState.Touch.Off)
+        mainHandler.removeCallbacks(licenseWatch)
+        mainHandler.postDelayed(licenseWatch, LICENSE_WATCH_MS)
 
         val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
         val resultData = intent.getParcelableExtraCompat<Intent>(EXTRA_RESULT_DATA)
@@ -334,6 +368,7 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
         }
         running = false
         mainHandler.removeCallbacks(touchWatch)
+        mainHandler.removeCallbacks(licenseWatch)
         AssistState.set(AssistState.Phase.STOPPING)
 
         guarded("native stop") { NativeBridge.stop() }
@@ -443,6 +478,9 @@ class AssistService : Service(), NativeBridge.StreamerModeListener, NativeBridge
         private const val TOUCH_WATCH_MS = 500L
         private const val MAX_HELPER_RESTARTS = 3
         private const val HELPER_RESTART_WINDOW_MS = 60_000L
+
+        /** How often a running assist re-checks that the license or trial is still active. */
+        private const val LICENSE_WATCH_MS = 5_000L
 
         const val ACTION_START = "com.aimbuddy.action.START"
         const val ACTION_STOP = "com.aimbuddy.action.STOP"

@@ -26,6 +26,13 @@ Changes made in KERNOX (2026-12-18)
   lives in `tools/kernox-keygen.mjs` and the private key stays out of git.
 - Added a License section to Settings and an activation screen shown before
   the main app while no license or trial is active.
+- Hardened offline license timing: remaining time is tracked with the monotonic
+  boot clock (`SystemClock.elapsedRealtime()`) so wall-clock changes do not
+  extend or shorten a key, reboots are detected with the boot id and accounted
+  with wall time without ever adding time, `AssistService` checks the license
+  before starting and every 5 seconds while running, and used-key/trial-start
+  records are mirrored to a second private preferences file with synchronous
+  commits. Clearing app data or root access still bypasses this offline gate.
 - Added the `KERNOX - based on AimBuddy` credit in the app and updated links to
   support KERNOX's own GitHub repository.
 - Added a GitHub Actions workflow (`.github/workflows/kernox-build.yml`) that

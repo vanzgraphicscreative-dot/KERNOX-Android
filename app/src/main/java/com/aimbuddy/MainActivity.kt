@@ -170,10 +170,11 @@ class MainActivity : AppCompatActivity() {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
             KernoxTheme(appearance.mode, appearance.accent) {
                 SystemBarIcons()
-                // Re-check the license periodically so an expired key/trial closes the app and stops the assist.
+                // Re-check the license periodically so an expired key/trial locks the screen.
+                // AssistService checks the license itself as well, even when this screen is closed.
                 LaunchedEffect(Unit) {
                     while (true) {
-                        delay(15_000)
+                        delay(5_000)
                         val latest = licenseRepository.status()
                         if (licenseStatus.active && !latest.active && AssistState.state.value.isActive) {
                             AssistService.stop(this@MainActivity)
