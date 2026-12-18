@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The debug build installs beside the app, so its name on the phone says which one it is. The name is not translated. -->
-    <string name="app_name">KERNOX Debug</string>
+    <!-- The debug build has the same visible name as the release app; its package id (com.kernox.debug) keeps the two installs separate. -->
+    <string name="app_name">KERNOX</string>
 </resources>

@@ -16,8 +16,8 @@ import android.view.WindowManager
 import kotlin.math.abs
 
 /**
- * The two windows AimBuddy puts over the game: a full screen one that draws the targets and the
- * menu, and a small floating icon that opens the menu.
+ * The two windows KERNOX puts over the game: a full screen one that draws the targets and the
+ * menu, and a small floating KERNOX mark that opens the menu.
  *
  * The rules that keep the overlay from ever getting in the player's way:
  *  - The full screen window lets every touch through to the game. It only takes touches while the
@@ -27,7 +27,7 @@ import kotlin.math.abs
  *    underneath, and the phone looks frozen.
  *  - If the menu is open but nothing is being drawn, the window stops taking touches after a short
  *    while, so a broken renderer cannot leave an invisible layer over the screen.
- *  - Holding the icon for a moment stops AimBuddy, whatever state the menu is in.
+ *  - Holding the icon for a moment stops KERNOX, whatever state the menu is in.
  *  - A secure window shows as solid black in a recording, and AimBuddy's own picture of the screen is
  *    a recording too. So no window that covers the game is ever secure. In streamer mode the full screen
  *    window draws nothing but the menu and the icon is made invisible, but it stays where it is and works,
@@ -47,7 +47,7 @@ class OverlayController(
 
     private var surface: OverlayView? = null
     private var surfaceParams: WindowManager.LayoutParams? = null
-    private var icon: StaticBubbleView? = null
+    private var icon: KernoxBubbleView? = null
     private var iconParams: WindowManager.LayoutParams? = null
     private val shield = SecureShield(context)
 
@@ -336,11 +336,11 @@ class OverlayController(
 
     private fun addIcon() {
         val sizePx = (ICON_SIZE_DP * context.resources.displayMetrics.density).toInt()
-        val view = StaticBubbleView(context).apply {
+        val view = KernoxBubbleView(context).apply {
             contentDescription = context.getString(R.string.overlay_button_description)
             // Invisible, not gone, in streamer mode: it still takes touches.
             alpha = if (streamerMode) 0f else 1f
-            // A tap on a stream must not click out loud.
+            // A tap on the menu button must not click out loud.
             isSoundEffectsEnabled = false
         }
         val params = WindowManager.LayoutParams(

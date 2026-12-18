@@ -11,11 +11,13 @@ Original license: AimBuddy Community Free Use License v1.0 (see LICENSE)
 Changes made in KERNOX (2026-12-18)
 -----------------------------------
 
-- Renamed the app display name to KERNOX and updated user-visible strings, the
-  in-game ImGui title and notifications; package id is now `com.kernox`
-  (debug: `com.kernox.debug`).
+- Renamed the app display name to KERNOX (also on debug builds) and updated
+  user-visible strings, the in-game ImGui title and notifications; package id
+  is now `com.kernox` (debug: `com.kernox.debug`).
 - Replaced the build-time TV-static launcher icon with a static violet KERNOX
-  icon (adaptive, themed/monochrome, and Android 12+ splash icon).
+  icon (adaptive, themed/monochrome, and Android 12+ splash icon), and replaced
+  the TV-static floating overlay button with the same violet disc and white K
+  monogram.
 - Recoloured the Compose UI and in-game ImGui overlay to a violet palette and
   made violet the default accent. Light/dark themes now use violet-tinted
   surfaces.
