@@ -40,7 +40,8 @@ jobs:
           BUMP: ${{ inputs.bump }}
         run: |
           set -euo pipefail
-          TAG=$(gh api repos/1337Xcode/AimBuddy/releases/latest --jq .tag_name)
+          # AimBuddy only publishes pre-releases, and /releases/latest skips those (404), so read the release list.
+          TAG=$(gh api 'repos/1337Xcode/AimBuddy/releases?per_page=1' --jq '.[0].tag_name')
           SYNCED=$(tr -d '\r\n' < .github/upstream-synced.txt 2>/dev/null || true)
           NEW_UPSTREAM=false
           if [ -n "${TAG}" ] && [ "${TAG}" != "${SYNCED}" ]; then
@@ -212,7 +213,7 @@ jobs:
             if [ "${NEW_UPSTREAM}" = "true" ]; then
               echo "KERNOX has been rebuilt from the AimBuddy ${TAG} release (https://github.com/1337Xcode/AimBuddy/releases/tag/${TAG}). Changes from that release:"
               echo
-              gh api repos/1337Xcode/AimBuddy/releases/latest --jq .body || true
+              gh api 'repos/1337Xcode/AimBuddy/releases?per_page=1' --jq '.[0].body' || true
               echo
             else
               echo "KERNOX-only update of the current main branch."
