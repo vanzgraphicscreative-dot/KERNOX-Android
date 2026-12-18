@@ -1,0 +1,72 @@
+# KERNOX product keys
+
+KERNOX asks for a product key (or the one free 24-hour trial) before the main app opens.
+Keys are **offline**: the app verifies them with an ECDSA P-256 public key built into the APK, so no
+server is needed. The private signing key never leaves the machine you generate keys on.
+
+## Plans
+
+| Plan | Key code | Time from activation |
+|---|---|---|
+| 1-Day Trial (free trial key or in-app trial button) | `T` | 1 day (24 h) |
+| 1 Week | `W` | 7 days |
+| 1 Year | `Y` | 365 days |
+
+Time starts when a key is **first activated** on the phone, not when it was generated.
+Re-entering the same key never restarts or extends it. Entering a new key while a license is active
+extends it from the current expiry date. The in-app free trial starts from the button tap and can
+only be used once per install.
+
+## Generate keys
+
+Requires Node.js (already used by the training tools).
+
+```powershell
+# One-time: create the signing key pair (private key stays in tools/kernox-keys/, git-ignored)
+node tools/kernox-keygen.mjs init
+
+# Show the public key (already embedded in app/src/main/java/com/aimbuddy/license/License.kt)
+node tools/kernox-keygen.mjs pubkey
+
+# Generate keys
+node tools/kernox-keygen.mjs key --plan trial
+node tools/kernox-keygen.mjs key --plan week
+node tools/kernox-keygen.mjs key --plan year --count 10
+
+# Check a key
+node tools/kernox-keygen.mjs verify KX1.xxxxx.yyyyy
+```
+
+`init` saves:
+
+- `tools/kernox-keys/private-key.pem` — **secret**. Never commit, never put it in the APK, never share it.
+- `tools/kernox-keys/public-key.txt` — safe to share; its base64 line is `LicenseVerifier.PUBLIC_KEY_BASE64`.
+
+If you run `init --force` or delete the key folder, a new key pair is made and **old keys stop
+working** until you paste the new public key into `License.kt` and rebuild the app.
+
+## Key format
+
+`KX1.<payload>.<signature>`
+
+- `payload` — 9 bytes, unpadded base64url: version (`1`), plan letter (`T`/`W`/`Y`), issue time
+  (4 bytes big-endian Unix seconds), 3 random id bytes.
+- `signature` — ECDSA P-256 with SHA-256, ASN.1 DER, unpadded base64url, over the ASCII text
+  `KX1.<payload>`.
+
+Whitespace and line breaks are ignored when pasting. The key is case-sensitive after the `KX1.` prefix.
+
+## Limitations
+
+- Offline keys are not tied to a phone. Anyone who receives a key can use it on another phone.
+- Someone with root access or who clears app data can erase the stored license/trial state.
+- For per-device limits or real anti-piracy you need an activation server; this implementation is an
+  offline gate suitable for beta testers, giveaways and casual distribution.
+
+## License warning
+
+AimBuddy's license (`LICENSE`) forbids selling, renting, sublicensing for a fee, or otherwise
+commercially monetizing the software or a derivative. KERNOX is a derivative, so **do not sell these
+keys** or charge for access to the app. Distribute keys for free, keep the `LICENSE` file, keep the
+"Based on AimBuddy" credit and link, and stay open source under the same license. If you want to
+monetize an app like this, build on a codebase whose license permits commercial use.

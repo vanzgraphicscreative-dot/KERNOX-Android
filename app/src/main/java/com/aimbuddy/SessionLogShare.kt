@@ -19,7 +19,7 @@ object SessionLogShare {
         val log = NativeBridge.sessionLog().toString(Charsets.UTF_8)
         val processor = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ", ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}" else ""
         return buildString {
-            appendLine("AimBuddy ${BuildConfig.AIMBUDDY_VERSION} (${BuildConfig.APPLICATION_ID})")
+            appendLine("KERNOX ${BuildConfig.AIMBUDDY_VERSION} (${BuildConfig.APPLICATION_ID})")
             appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MANUFACTURER} ${Build.MODEL}$processor")
             appendLine()
             appendLine("Settings:")

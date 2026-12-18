@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.aimbuddy.BuildConfig
 import com.aimbuddy.Project
 import com.aimbuddy.R
+import com.aimbuddy.license.LicenseStatus
 import com.aimbuddy.ui.Appearance
 import com.aimbuddy.ui.SettingsView
 import com.aimbuddy.ui.home.updateProblemText
@@ -44,6 +45,8 @@ import com.aimbuddy.ui.theme.AppTheme
 import com.aimbuddy.ui.theme.Space
 import com.aimbuddy.ui.theme.ThemeMode
 import com.aimbuddy.update.UpdateStatus
+import java.text.DateFormat
+import java.util.Date
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -91,6 +94,7 @@ class SettingsActions(
     val setAutoUpdateCheck: (Boolean) -> Unit,
     val openTouchAccess: () -> Unit,
     val shareLog: () -> Unit,
+    val openActivation: () -> Unit,
 )
 
 /**
@@ -101,6 +105,7 @@ class SettingsActions(
 fun SettingsScreen(
     settings: SettingsView,
     appearance: Appearance,
+    license: LicenseStatus,
     updateStatus: UpdateStatus,
     autoUpdateCheck: Boolean,
     actions: SettingsActions,
@@ -124,6 +129,7 @@ fun SettingsScreen(
         item { CameraGroup(settings, actions) }
         item { TouchGroup(settings, actions) }
         item { AppGroup(settings, appearance, actions) }
+        item { LicenseGroup(license, actions) }
         item { AboutGroup(updateStatus, autoUpdateCheck, actions, onShowNotices = { showNotices = true }) }
         item {
             Group {
@@ -494,6 +500,42 @@ private fun AppGroup(settings: SettingsView, appearance: Appearance, actions: Se
     }
 }
 
+/** The active KERNOX product key or trial, and a way to enter another key. */
+@Composable
+private fun LicenseGroup(license: LicenseStatus, actions: SettingsActions) {
+    val plan = license.plan
+    val expires = remember(license.expiresAtMillis) {
+        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(license.expiresAtMillis))
+    }
+    Group(title = stringResource(R.string.license_status_group), footer = stringResource(R.string.s_license_footer)) {
+        row {
+            ListRow(
+                title = stringResource(R.string.license_plan_row),
+                trailing = { RowValue(plan?.label ?: "—") },
+            )
+        }
+        row {
+            ListRow(
+                title = stringResource(R.string.license_days_row),
+                trailing = { RowValue(stringResource(R.string.license_days_left, license.daysLeft())) },
+            )
+        }
+        row {
+            ListRow(
+                title = stringResource(R.string.license_expires_row),
+                trailing = { RowValue(expires) },
+            )
+        }
+        row {
+            ListRow(
+                title = stringResource(R.string.license_enter_key),
+                trailing = { Chevron() },
+                onClick = actions.openActivation,
+            )
+        }
+    }
+}
+
 /** Which version this is, whether there is a newer one, where the source is, and under what terms it is shared. */
 @Composable
 private fun AboutGroup(updateStatus: UpdateStatus, autoUpdateCheck: Boolean, actions: SettingsActions, onShowNotices: () -> Unit) {
@@ -502,6 +544,13 @@ private fun AboutGroup(updateStatus: UpdateStatus, autoUpdateCheck: Boolean, act
             ListRow(
                 title = stringResource(R.string.about_version),
                 trailing = { RowValue(BuildConfig.AIMBUDDY_VERSION) },
+            )
+        }
+        row {
+            ListRow(
+                title = stringResource(R.string.about_based_on),
+                trailing = { Chevron() },
+                onClick = { actions.openUrl(Project.UPSTREAM_URL) },
             )
         }
         row {

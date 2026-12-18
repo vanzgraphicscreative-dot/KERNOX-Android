@@ -27,6 +27,9 @@ keystore.properties
 *.jks
 *.keystore
 
+# KERNOX product-key signing key. Never commit the private key; only the app's public key is tracked.
+tools/kernox-keys/
+
 # Build outputs and packaged binaries
 *.apk
 *.aab

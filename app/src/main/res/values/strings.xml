@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AimBuddy</string>
+    <string name="app_name">KERNOX</string>
 
     <!-- Home -->
     <string name="status_ready">Ready</string>
@@ -31,7 +31,7 @@
     <string name="touch_test_stop_first">Stop the assist first: it is using the touchscreen.</string>
     <string name="touch_test_wait">The touch test is still running. Try again in a moment.</string>
     <string name="touch_reach_with">Reach the touchscreen with</string>
-    <string name="touch_route_footer">To move your aim, AimBuddy adds a second finger to the touchscreen. That needs Shizuku or root. Without either it only outlines people. Automatic tries Shizuku first, then root. The choice is used when you press Start.</string>
+    <string name="touch_route_footer">To move your aim, KERNOX adds a second finger to the touchscreen. That needs Shizuku or root. Without either it only outlines people. Automatic tries Shizuku first, then root. The choice is used when you press Start.</string>
     <string name="touch_phone_group">On this phone</string>
     <string name="touch_phone_footer">Root is asked for when you press Start or Test, so it shows as not asked until then.</string>
     <string name="touch_shizuku_ready">Ready</string>
@@ -43,16 +43,16 @@
     <string name="touch_root_unavailable">Not available</string>
     <string name="touch_test_button">Test touch access</string>
     <string name="touch_test_footer">Starts the touch helper the way Start does and stops it again. Nothing is left running.</string>
-    <string name="touch_test_works_shizuku">Works through Shizuku. AimBuddy can move your aim.</string>
-    <string name="touch_test_works_root">Works through root. AimBuddy can move your aim.</string>
-    <string name="touch_fail_no_route">No route was available. Shizuku has to be running and allow AimBuddy, or root has to be granted. Then test again.</string>
-    <string name="touch_fail_no_shizuku">Shizuku is not available. It has to be running and allow AimBuddy. Then test again.</string>
-    <string name="touch_fail_no_root">Root was not granted. Allow AimBuddy in your root manager, then test again.</string>
+    <string name="touch_test_works_shizuku">Works through Shizuku. KERNOX can move your aim.</string>
+    <string name="touch_test_works_root">Works through root. KERNOX can move your aim.</string>
+    <string name="touch_fail_no_route">No route was available. Shizuku has to be running and allow KERNOX, or root has to be granted. Then test again.</string>
+    <string name="touch_fail_no_shizuku">Shizuku is not available. It has to be running and allow KERNOX. Then test again.</string>
+    <string name="touch_fail_no_root">Root was not granted. Allow KERNOX in your root manager, then test again.</string>
     <string name="touch_fail_no_touchscreen">No touchscreen that the extra finger can use was found. Phones run in a PC emulator or as a cloud phone often have none. The lines below name each input device and why it does not fit.</string>
     <string name="touch_fail_denied">This phone does not let the touch helper use the touchscreen.</string>
     <string name="touch_fail_busy">Another program is holding the touchscreen.</string>
     <string name="touch_fail_unreachable">The touch helper could not be started.</string>
-    <string name="touch_allow_in_shizuku">Open Shizuku and allow AimBuddy in its list of apps.</string>
+    <string name="touch_allow_in_shizuku">Open Shizuku and allow KERNOX in its list of apps.</string>
     <string name="open_source">Free and open source</string>
 
     <!-- Updates -->
@@ -68,21 +68,21 @@
     <string name="update_failed_not_verified">The download could not be verified.</string>
     <string name="update_failed_not_installed">The update could not be installed.</string>
     <string name="update_failed_different_signer">The update is signed with another key.</string>
-    <string name="update_failed_different_signer_hint">Android can\'t install it over this copy. Uninstall AimBuddy once, then install the update from GitHub.</string>
+    <string name="update_failed_different_signer_hint">Android can\'t install it over this copy. Uninstall KERNOX once, then install the update from GitHub.</string>
     <string name="update_action_releases">Releases</string>
-    <string name="update_allow_installs">Allow AimBuddy to install apps, then come back.</string>
+    <string name="update_allow_installs">Allow KERNOX to install apps, then come back.</string>
 
     <!-- Start flow -->
     <string name="overlay_title">Allow display over other apps</string>
-    <string name="overlay_message">AimBuddy draws over your game. Find AimBuddy in the list, turn it on, then come back and press Start.</string>
+    <string name="overlay_message">KERNOX draws over your game. Find KERNOX in the list, turn it on, then come back and press Start.</string>
     <string name="overlay_open_settings">Open settings</string>
     <string name="capture_denied">Screen capture was not allowed.</string>
     <string name="overlay_denied">Display over other apps is not allowed.</string>
     <string name="model_failed">The detection model could not be loaded.</string>
-    <string name="start_failed">AimBuddy could not start.</string>
-    <string name="capture_ended">Screen capture ended. Android lets one app capture the screen at a time, so starting a screen recording or a cast stops AimBuddy. Locking the screen or stopping the sharing does too.</string>
-    <string name="capture_ended_short">AimBuddy stopped: a screen recording or cast took over the capture.</string>
-    <string name="shizuku_ask">Allow AimBuddy in the Shizuku request.</string>
+    <string name="start_failed">KERNOX could not start.</string>
+    <string name="capture_ended">Screen capture ended. Android lets one app capture the screen at a time, so starting a screen recording or a cast stops KERNOX. Locking the screen or stopping the sharing does too.</string>
+    <string name="capture_ended_short">KERNOX stopped: a screen recording or cast took over the capture.</string>
+    <string name="shizuku_ask">Allow KERNOX in the Shizuku request.</string>
     <string name="shizuku_denied">Shizuku was not allowed. Targets are still highlighted.</string>
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_close">Close</string>
@@ -102,7 +102,7 @@
     <string name="models_from_file">From a file</string>
     <string name="models_installed_label">Installed</string>
     <string name="models_store_error">Can\'t reach the store.</string>
-    <string name="models_store_needs_newer_app">This store lists models for a newer AimBuddy. Update the app to see them.</string>
+    <string name="models_store_needs_newer_app">This store lists models for a newer KERNOX. Update the app to see them.</string>
     <string name="models_download_failed">That model could not be downloaded.</string>
     <string name="models_store_empty">No models to show yet.</string>
     <string name="models_retry">Try again</string>
@@ -115,8 +115,8 @@
     <string name="models_error_damaged">The download was damaged. Try again.</string>
     <string name="models_error_space">Not enough space on the phone.</string>
     <string name="models_store_saved">No connection. The list below was saved earlier.</string>
-    <string name="models_import_unreadable">AimBuddy cannot read that pair of files as a detection model.</string>
-    <string name="models_import_unreadable_tflite">AimBuddy cannot read that .tflite file as a detection model.</string>
+    <string name="models_import_unreadable">KERNOX cannot read that pair of files as a detection model.</string>
+    <string name="models_import_unreadable_tflite">KERNOX cannot read that .tflite file as a detection model.</string>
     <string name="models_delete_title">Delete this model?</string>
     <string name="models_delete_message">\"%1$s\" will be removed from this phone.</string>
     <string name="models_next_start">Used the next time you press Start.</string>
@@ -185,7 +185,7 @@
     <string name="s_auto_calibrate_hint">Measures how the game reacts while you play.</string>
     <string name="s_calibration_footer">These match how your game reacts to a finger. Automatic calibration measures them while you play; turn it off to keep your own values.</string>
     <string name="s_automatic">Automatic</string>
-    <string name="s_touch_area_footer">The touch area is where the assist\'s finger rests. Move and resize it from the in-game menu while AimBuddy is running.</string>
+    <string name="s_touch_area_footer">The touch area is where the assist\'s finger rests. Move and resize it from the in-game menu while KERNOX is running.</string>
     <string name="s_language">Language</string>
     <string name="s_appearance">Appearance</string>
     <string name="s_system">System</string>
@@ -205,7 +205,7 @@
     <string name="color_green">Green</string>
     <string name="color_cyan">Cyan</string>
     <string name="color_blue">Blue</string>
-    <string name="color_purple">Purple</string>
+    <string name="color_purple">Violet</string>
     <string name="color_pink">Pink</string>
     <string name="color_white">White</string>
     <string name="color_lime">Lime</string>
@@ -228,7 +228,7 @@
     <string name="s_fire_vary">Vary the taps a little</string>
     <string name="s_fire_footer">A second finger presses the game\'s fire button while the aim stays on a target, alongside your fingers and the one that steers. It works only with the aim on. Place it on the fire button from the in-game menu, Aim assist. Games may notice it.</string>
     <string name="about_share_log">Share a log for a bug report</string>
-    <string name="about_share_log_hint">What AimBuddy did since it started, with your phone and settings. Nothing is sent until you pick where.</string>
+    <string name="about_share_log_hint">What KERNOX did since it started, with your phone and settings. Nothing is sent until you pick where.</string>
     <string name="about_notices">Open source notices</string>
     <string name="about_updates">Updates</string>
     <string name="about_updates_check">Check now</string>
@@ -239,17 +239,45 @@
     <string name="back">Back</string>
 
     <!-- Notification -->
-    <string name="notification_channel">AimBuddy</string>
-    <string name="notification_title">AimBuddy is running</string>
+    <string name="notification_channel">KERNOX</string>
+    <string name="notification_title">KERNOX is running</string>
     <string name="notification_text">Tap to open. Use Stop to end it at any time.</string>
     <string name="notification_menu">Menu</string>
     <string name="notification_stop">Stop</string>
-    <string name="overlay_button_description">AimBuddy menu. Hold to stop.</string>
+    <string name="overlay_button_description">KERNOX menu. Hold to stop.</string>
 
     <!-- First run -->
     <string name="notice_title">Free and open source</string>
-    <string name="notice_message">AimBuddy costs nothing. If you paid for it, you were scammed.</string>
+    <string name="notice_message">KERNOX costs nothing. If you paid for it, you were scammed.</string>
     <string name="notice_open_github">Open GitHub</string>
     <string name="notice_dismiss">Got it</string>
     <string name="no_browser">No browser found.</string>
+
+    <!-- KERNOX license -->
+    <string name="license_title">Activate KERNOX</string>
+    <string name="license_subtitle">Enter a product key to unlock the app.</string>
+    <string name="license_active_title">License active</string>
+    <string name="license_active_subtitle">Add another key to extend your access.</string>
+    <string name="license_active_detail">Expires %1$s</string>
+    <string name="license_days_left">%1$d day(s) left</string>
+    <string name="license_key_label">Product key</string>
+    <string name="license_activate">Activate</string>
+    <string name="license_add_key">Add or extend key</string>
+    <string name="license_add_key_button">Activate key</string>
+    <string name="license_back">Back to app</string>
+    <string name="license_trial_button">Start 1-day free trial</string>
+    <string name="license_trial_note">One free trial per install. The 24 hours start when you tap the button.</string>
+    <string name="license_trial_used">The free trial has been used. Enter a product key to continue.</string>
+    <string name="license_error_empty">Enter a product key.</string>
+    <string name="license_error_invalid">That key is not valid. Check it and try again.</string>
+    <string name="license_error_signature">That key is not genuine.</string>
+    <string name="license_error_expired">That key has already been used and its time has run out.</string>
+    <string name="license_error_trial_used">The free trial has already been used.</string>
+    <string name="license_status_group">License</string>
+    <string name="license_plan_row">Plan</string>
+    <string name="license_expires_row">Expires</string>
+    <string name="license_days_row">Time left</string>
+    <string name="license_enter_key">Enter a new product key</string>
+    <string name="s_license_footer">Product keys work offline on this phone. Adding a new key extends the current license from its expiry date.</string>
+    <string name="about_based_on">Based on AimBuddy</string>
 </resources>

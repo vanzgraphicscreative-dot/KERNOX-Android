@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">AimBuddy</string>
+    <string name="app_name">KERNOX</string>
 
     <!-- 主页 -->
     <string name="status_ready">就绪</string>
@@ -31,7 +31,7 @@
     <string name="touch_test_stop_first">请先停止辅助：它正在使用触摸屏。</string>
     <string name="touch_test_wait">触控测试仍在进行。请稍后再试。</string>
     <string name="touch_reach_with">触摸屏接入方式</string>
-    <string name="touch_route_footer">要移动你的准星，AimBuddy 会在触摸屏上额外加一根手指，这需要 Shizuku 或 root。两者都没有时，它只会框出人物。“自动”先尝试 Shizuku，再尝试 root。点按“开始”时采用此选择。</string>
+    <string name="touch_route_footer">要移动你的准星，KERNOX 会在触摸屏上额外加一根手指，这需要 Shizuku 或 root。两者都没有时，它只会框出人物。“自动”先尝试 Shizuku，再尝试 root。点按“开始”时采用此选择。</string>
     <string name="touch_phone_group">此手机</string>
     <string name="touch_phone_footer">root 在你点按“开始”或“测试”时才会被请求，在此之前显示为尚未请求。</string>
     <string name="touch_shizuku_ready">就绪</string>
@@ -43,16 +43,16 @@
     <string name="touch_root_unavailable">不可用</string>
     <string name="touch_test_button">测试触控方式</string>
     <string name="touch_test_footer">像“开始”那样启动触控助手，然后再停止它。不会留下任何运行中的程序。</string>
-    <string name="touch_test_works_shizuku">可通过 Shizuku 使用。AimBuddy 可以移动你的准星。</string>
-    <string name="touch_test_works_root">可通过 root 使用。AimBuddy 可以移动你的准星。</string>
-    <string name="touch_fail_no_route">没有可用的方式。Shizuku 需要在运行并允许 AimBuddy，或者需要授予 root。然后再测试。</string>
-    <string name="touch_fail_no_shizuku">Shizuku 不可用。它需要在运行并允许 AimBuddy。然后再测试。</string>
-    <string name="touch_fail_no_root">未授予 root。请在你的 root 管理器中允许 AimBuddy，然后再测试。</string>
+    <string name="touch_test_works_shizuku">可通过 Shizuku 使用。KERNOX 可以移动你的准星。</string>
+    <string name="touch_test_works_root">可通过 root 使用。KERNOX 可以移动你的准星。</string>
+    <string name="touch_fail_no_route">没有可用的方式。Shizuku 需要在运行并允许 KERNOX，或者需要授予 root。然后再测试。</string>
+    <string name="touch_fail_no_shizuku">Shizuku 不可用。它需要在运行并允许 KERNOX。然后再测试。</string>
+    <string name="touch_fail_no_root">未授予 root。请在你的 root 管理器中允许 KERNOX，然后再测试。</string>
     <string name="touch_fail_no_touchscreen">未找到可供额外手指使用的触摸屏。在电脑模拟器或云手机中运行的手机通常没有这种触摸屏。下面几行列出了每个输入设备及其不适用的原因。</string>
     <string name="touch_fail_denied">此手机不允许触控助手使用触摸屏。</string>
     <string name="touch_fail_busy">另一个程序正在占用触摸屏。</string>
     <string name="touch_fail_unreachable">无法启动触控助手。</string>
-    <string name="touch_allow_in_shizuku">请打开 Shizuku，并在其应用列表中允许 AimBuddy。</string>
+    <string name="touch_allow_in_shizuku">请打开 Shizuku，并在其应用列表中允许 KERNOX。</string>
     <string name="open_source">免费开源</string>
 
     <!-- 更新 -->
@@ -67,21 +67,21 @@
     <string name="update_failed_not_verified">无法验证下载的文件。</string>
     <string name="update_failed_not_installed">无法安装更新。</string>
     <string name="update_failed_different_signer">更新使用了另一个签名密钥。</string>
-    <string name="update_failed_different_signer_hint">Android 无法将其覆盖安装到当前版本。请先卸载 AimBuddy，再从 GitHub 安装更新。</string>
+    <string name="update_failed_different_signer_hint">Android 无法将其覆盖安装到当前版本。请先卸载 KERNOX，再从 GitHub 安装更新。</string>
     <string name="update_action_releases">发布页</string>
-    <string name="update_allow_installs">请允许 AimBuddy 安装应用，然后返回。</string>
+    <string name="update_allow_installs">请允许 KERNOX 安装应用，然后返回。</string>
 
     <!-- 启动流程 -->
     <string name="overlay_title">允许显示在其他应用上层</string>
-    <string name="overlay_message">AimBuddy 需要绘制在游戏之上。请在列表中找到 AimBuddy 并开启，然后返回并点按“开始”。</string>
+    <string name="overlay_message">KERNOX 需要绘制在游戏之上。请在列表中找到 KERNOX 并开启，然后返回并点按“开始”。</string>
     <string name="overlay_open_settings">打开设置</string>
     <string name="capture_denied">未允许屏幕录制。</string>
     <string name="overlay_denied">未允许显示在其他应用上层。</string>
     <string name="model_failed">无法加载检测模型。</string>
-    <string name="start_failed">AimBuddy 无法启动。</string>
-    <string name="capture_ended">屏幕捕获已结束。Android 一次只允许一个应用捕获屏幕，所以开始录屏或投屏会让 AimBuddy 停止。锁屏或停止共享也会如此。</string>
-    <string name="capture_ended_short">AimBuddy 已停止：录屏或投屏接管了屏幕捕获。</string>
-    <string name="shizuku_ask">请在 Shizuku 的请求中允许 AimBuddy。</string>
+    <string name="start_failed">KERNOX 无法启动。</string>
+    <string name="capture_ended">屏幕捕获已结束。Android 一次只允许一个应用捕获屏幕，所以开始录屏或投屏会让 KERNOX 停止。锁屏或停止共享也会如此。</string>
+    <string name="capture_ended_short">KERNOX 已停止：录屏或投屏接管了屏幕捕获。</string>
+    <string name="shizuku_ask">请在 Shizuku 的请求中允许 KERNOX。</string>
     <string name="shizuku_denied">未允许 Shizuku。目标仍会高亮。</string>
     <string name="dialog_cancel">取消</string>
     <string name="dialog_close">关闭</string>
@@ -100,7 +100,7 @@
     <string name="models_from_file">来自文件</string>
     <string name="models_installed_label">已安装</string>
     <string name="models_store_error">无法连接商店。</string>
-    <string name="models_store_needs_newer_app">此商店需要更新版本的 AimBuddy。请更新应用后查看模型。</string>
+    <string name="models_store_needs_newer_app">此商店需要更新版本的 KERNOX。请更新应用后查看模型。</string>
     <string name="models_download_failed">无法下载该模型。</string>
     <string name="models_store_empty">暂无模型。</string>
     <string name="models_retry">重试</string>
@@ -113,8 +113,8 @@
     <string name="models_error_damaged">下载的文件已损坏，请重试。</string>
     <string name="models_error_space">手机存储空间不足。</string>
     <string name="models_store_saved">没有网络连接。下方是之前保存的列表。</string>
-    <string name="models_import_unreadable">AimBuddy 无法把这对文件作为检测模型读取。</string>
-    <string name="models_import_unreadable_tflite">AimBuddy 无法把这个 .tflite 文件作为检测模型读取。</string>
+    <string name="models_import_unreadable">KERNOX 无法把这对文件作为检测模型读取。</string>
+    <string name="models_import_unreadable_tflite">KERNOX 无法把这个 .tflite 文件作为检测模型读取。</string>
     <string name="models_delete_title">删除此模型？</string>
     <string name="models_delete_message">将从此手机移除“%1$s”。</string>
     <string name="models_next_start">下次点按“开始”时生效。</string>
@@ -183,7 +183,7 @@
     <string name="s_auto_calibrate_hint">在游玩时测量游戏对手指的反应。</string>
     <string name="s_calibration_footer">这些数值对应游戏对手指的反应。自动校准会在游玩时测量它们；关闭后则使用你自己设定的值。</string>
     <string name="s_automatic">自动</string>
-    <string name="s_touch_area_footer">触控区域是辅助手指停放的位置。AimBuddy 运行时，可在游戏内菜单中移动和调整它的大小。</string>
+    <string name="s_touch_area_footer">触控区域是辅助手指停放的位置。KERNOX 运行时，可在游戏内菜单中移动和调整它的大小。</string>
     <string name="s_language">语言</string>
     <string name="s_appearance">外观</string>
     <string name="s_system">跟随系统</string>
@@ -226,7 +226,7 @@
     <string name="s_fire_vary">让点按稍有变化</string>
     <string name="s_fire_footer">瞄准停在目标上时，第二根手指会按下游戏的开火键，与你的手指和转动视角的手指同时工作。仅在开启瞄准时有效。请在游戏内菜单的瞄准页面把它放到开火键上。游戏可能会察觉。</string>
     <string name="about_share_log">分享日志以报告问题</string>
-    <string name="about_share_log_hint">AimBuddy 自启动以来的运行记录，以及手机型号和设置。在你选择发送位置之前不会发送任何内容。</string>
+    <string name="about_share_log_hint">KERNOX 自启动以来的运行记录，以及手机型号和设置。在你选择发送位置之前不会发送任何内容。</string>
     <string name="about_notices">开源声明</string>
     <string name="about_updates">更新</string>
     <string name="about_updates_check">立即检查</string>
@@ -237,16 +237,16 @@
     <string name="back">返回</string>
 
     <!-- 通知 -->
-    <string name="notification_channel">AimBuddy</string>
-    <string name="notification_title">AimBuddy 正在运行</string>
+    <string name="notification_channel">KERNOX</string>
+    <string name="notification_title">KERNOX 正在运行</string>
     <string name="notification_text">点按打开。随时可用“停止”结束。</string>
     <string name="notification_menu">菜单</string>
     <string name="notification_stop">停止</string>
-    <string name="overlay_button_description">AimBuddy 菜单。长按可停止。</string>
+    <string name="overlay_button_description">KERNOX 菜单。长按可停止。</string>
 
     <!-- 首次运行 -->
     <string name="notice_title">免费开源</string>
-    <string name="notice_message">AimBuddy 不收费。如果你花钱买了它，说明你被骗了。</string>
+    <string name="notice_message">KERNOX 不收费。如果你花钱买了它，说明你被骗了。</string>
     <string name="notice_open_github">打开 GitHub</string>
     <string name="notice_dismiss">知道了</string>
     <string name="no_browser">找不到浏览器。</string>

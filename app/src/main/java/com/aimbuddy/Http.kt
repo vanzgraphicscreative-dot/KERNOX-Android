@@ -10,7 +10,7 @@ import java.net.URL
 object Http {
     private const val CONNECT_TIMEOUT_MS = 10_000
     private const val READ_TIMEOUT_MS = 20_000
-    private const val USER_AGENT = "AimBuddy"
+    private const val USER_AGENT = "KERNOX"
 
     /**
      * Opens a GET request and returns it once the answer is a success; the caller reads the stream

@@ -53,19 +53,25 @@ import androidx.core.os.LocaleListCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aimbuddy.license.ActivationResult
+import com.aimbuddy.license.LicenseError
+import com.aimbuddy.license.LicenseRepository
+import com.aimbuddy.license.LicenseStatus
 import com.aimbuddy.ui.AppViewModel
 import com.aimbuddy.ui.UiMessage
 import com.aimbuddy.ui.home.HomeScreen
+import com.aimbuddy.ui.license.ActivationScreen
 import com.aimbuddy.ui.models.ModelsScreen
 import com.aimbuddy.ui.settings.SettingsActions
 import com.aimbuddy.ui.settings.SettingsScreen
 import com.aimbuddy.ui.touch.TouchAccessActions
 import com.aimbuddy.ui.touch.TouchAccessScreen
-import com.aimbuddy.ui.theme.AimBuddyTheme
 import com.aimbuddy.ui.theme.AppTheme
+import com.aimbuddy.ui.theme.KernoxTheme
 import com.aimbuddy.update.UpdateProblem
 import com.aimbuddy.update.UpdateState
 import com.aimbuddy.update.UpdateStatus
+import kotlinx.coroutines.delay
 import rikka.shizuku.Shizuku
 
 /** The screens the app moves between. */
@@ -81,6 +87,11 @@ private enum class Screen { HOME, MODELS, SETTINGS, TOUCH }
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: AppViewModel by viewModels()
+
+    // KERNOX product keys: the app opens on the activation screen unless a key or the trial is active.
+    private lateinit var licenseRepository: LicenseRepository
+    private var licenseStatus by mutableStateOf(LicenseStatus())
+    private var showActivation by mutableStateOf(false)
 
     // Notifications are asked for once for each press of Start. A player who says no twice is not shown the
     // dialog again, and the system answers a request at once, so asking again would loop and never reach the next step.
@@ -152,11 +163,35 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
+        licenseRepository = LicenseRepository(applicationContext)
+        licenseStatus = licenseRepository.status()
+
         setContent {
             val appearance by viewModel.appearance.collectAsStateWithLifecycle()
-            AimBuddyTheme(appearance.mode, appearance.accent) {
+            KernoxTheme(appearance.mode, appearance.accent) {
                 SystemBarIcons()
-                AppRoot()
+                // Re-check the license periodically so an expired key/trial closes the app and stops the assist.
+                LaunchedEffect(Unit) {
+                    while (true) {
+                        delay(15_000)
+                        val latest = licenseRepository.status()
+                        if (licenseStatus.active && !latest.active && AssistState.state.value.isActive) {
+                            AssistService.stop(this@MainActivity)
+                        }
+                        licenseStatus = latest
+                    }
+                }
+                if (!licenseStatus.active || showActivation) {
+                    ActivationScreen(
+                        status = licenseStatus,
+                        canDismiss = licenseStatus.active,
+                        onActivate = { key -> activateKey(key) },
+                        onStartTrial = { startTrial() },
+                        onDone = { showActivation = false },
+                    )
+                } else {
+                    AppRoot()
+                }
             }
         }
 
@@ -169,6 +204,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        licenseStatus = licenseRepository.status()
         refreshTouchAccess()
         viewModel.refreshSettings()
         viewModel.refreshModels()
@@ -300,6 +336,7 @@ class MainActivity : AppCompatActivity() {
                     Screen.SETTINGS -> SettingsScreen(
                         settings = settings,
                         appearance = appearance,
+                        license = licenseStatus,
                         updateStatus = updateStatus,
                         autoUpdateCheck = autoUpdateCheck,
                         actions = SettingsActions(
@@ -317,6 +354,7 @@ class MainActivity : AppCompatActivity() {
                                 screen = Screen.TOUCH
                             },
                             shareLog = { SessionLogShare.share(this@MainActivity) },
+                            openActivation = { showActivation = true },
                         ),
                         listState = settingsListState,
                         onBack = { screen = Screen.HOME },
@@ -501,6 +539,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshTouchAccess() {
         viewModel.updateTouchAccess(shizuku = probeShizuku(packageManager), root = RootShell.status())
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // KERNOX license
+    // ---------------------------------------------------------------------------------------
+
+    /** Checks a product key; returns null on success, or why the key was refused. */
+    private fun activateKey(input: String): LicenseError? = when (val result = licenseRepository.activateKey(input)) {
+        is ActivationResult.Success -> {
+            licenseStatus = result.status
+            showActivation = false
+            null
+        }
+        is ActivationResult.Failure -> result.error
+    }
+
+    /** Starts the one free 24-hour trial; returns null on success, or why it was refused. */
+    private fun startTrial(): LicenseError? = when (val result = licenseRepository.startTrial()) {
+        is ActivationResult.Success -> {
+            licenseStatus = result.status
+            null
+        }
+        is ActivationResult.Failure -> result.error
     }
 
     // ---------------------------------------------------------------------------------------

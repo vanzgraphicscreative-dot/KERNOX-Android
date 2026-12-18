@@ -1,4 +1,75 @@
-<h1 align="center">AimBuddy</h1>
+<h1 align="center">KERNOX</h1>
+
+<p align="center"><b>Violet-themed Android aim assist, based on AimBuddy.</b><br>
+On-device computer vision that finds players in a game and steers the view toward them through Shizuku or root.</p>
+
+> **Attribution:** KERNOX is a modified version of **AimBuddy** — https://github.com/1337Xcode/AimBuddy.
+> The original license, the AimBuddy Community Free Use License v1.0 ([LICENSE](LICENSE)), is unchanged and
+> still applies: KERNOX must stay free and open source, keep the "Based on AimBuddy" credit and link, and
+> **may not be sold or monetized**. See [NOTICE](NOTICE) for the full list of changes.
+
+<p align="center"><sub>Based on AimBuddy (https://github.com/1337Xcode/AimBuddy)</sub></p>
+
+## KERNOX changes
+
+- **Violet UI** — violet is now the default accent and the Compose palette (light and dark) and the in-game ImGui menu are violet-tinted.
+- **New app icon / cover** — a static violet gradient icon with a white K monogram, a monochrome themed icon, and an Android 12+ splash icon.
+- **Renamed to KERNOX** — launcher name, notifications, menu title, strings (English, Russian, Chinese) and log headers. Package id is `com.kernox` (`com.kernox.debug` for debug builds), so KERNOX installs beside the original AimBuddy.
+- **Product keys** — offline ECDSA P-256 signed keys with three plans: **1-day trial**, **1 week** and **1 year**, plus a one-time free 24-hour in-app trial. The app opens on an activation screen until a key or the trial is active. Keys are generated with `tools/kernox-keygen.mjs`; see [docs/KERNOX_KEYS.md](docs/KERNOX_KEYS.md).
+- **Settings → License** shows the current plan and time left, with a button to enter another key (a new key extends the current expiry).
+- **GitHub Actions** — `.github/workflows/kernox-build.yml` runs the unit tests and builds a debug APK on every push (artifact `kernox-debug-apk`).
+
+> **Fair use / anti-cheat note:** KERNOX uses accessibility, MediaProjection screen capture, an overlay and Shizuku, which anti-cheat systems can detect. Use a burner account and test in a bot lobby first.
+
+## Build KERNOX
+
+Requirements: JDK 17, Android SDK (`platforms;android-35`, `build-tools;36.0.0`, `ndk;29.0.13113456`, `cmake;3.22.1`), Node.js (only for key generation).
+
+```powershell
+# Windows (in the repository folder)
+$env:JAVA_HOME = "C:\Path\To\jdk-17"
+$env:ANDROID_HOME = "C:\android-sdk"
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:assembleDebug
+# APK: app\build\outputs\apk\debug\app-debug.apk
+```
+
+```bash
+# Linux / macOS
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
+```
+
+Model weights are **not** bundled in the APK; download them in the app under **Models** (they come from the `model/` folder of the repository, same files as upstream AimBuddy).
+
+## Product keys (quick start)
+
+```powershell
+node tools/kernox-keygen.mjs key --plan trial   # 1 day from activation
+node tools/kernox-keygen.mjs key --plan week    # 7 days from activation
+node tools/kernox-keygen.mjs key --plan year    # 365 days from activation
+node tools/kernox-keygen.mjs verify KX1.xxxx.yyyy
+```
+
+- Keys start counting from the moment they are **first activated**, not when generated.
+- Re-entering a used key never resets or extends it; entering a different key while active extends the current expiry.
+- The signing key pair lives in `tools/kernox-keys/` (git-ignored). **Back up `private-key.pem`**; if it is lost or replaced, you must paste the new public key into `app/src/main/java/com/aimbuddy/license/License.kt` and rebuild.
+- `OWNER` / `REPOSITORY` in `app/src/main/java/com/aimbuddy/Project.kt` point at KERNOX's own GitHub repository (`vanzgraphicscreative-dot/KERNOX-Android`, branch `main`), so the model store and in-app updates use that repo's `model/` folder and releases. Self-update is turned off automatically if those constants ever point back at the upstream AimBuddy repo (AimBuddy APKs cannot install over KERNOX).
+
+## Install on a phone (Nubia Neo / Unisoc)
+
+1. Install `app-debug.apk` (or the `kernox-debug-apk` artifact from GitHub Actions).
+2. Install **Shizuku** (https://github.com/RikkaApps/Shizuku/releases), enable Wireless debugging, pair and start Shizuku.
+3. Open **KERNOX** → enter a product key or start the 1-day free trial.
+4. **Models** → download **AimBuddy General** (weights are not inside the APK).
+5. Grant overlay + notifications, complete the in-app permission wizard, allow KERNOX in Shizuku, run the Touch access test.
+6. Set Nubia battery to **Unrestricted** and enable **Autostart** for KERNOX.
+7. In-game: wait for the on-screen menu button, open it, and switch steering on. Detection runs on the CPU (no GPU acceleration promised on Unisoc).
+
+---
+
+<h1 align="center">AimBuddy (original README)</h1>
 
 <p align="center">
   On-device computer vision and control for aiming in touchscreen 3D shooters.<br>

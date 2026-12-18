@@ -26,9 +26,10 @@ enum class ThemeMode { SYSTEM, DARK, LIGHT }
  * dark theme and a deeper form for the light theme, so text and marks on it stay readable in both.
  */
 enum class Accent(@StringRes val label: Int, val dark: Color, val light: Color) {
+    /** KERNOX's default violet. */
+    PURPLE(R.string.color_purple, Color(0xFFA78BFA), Color(0xFF7C3AED)),
     BLUE(R.string.color_blue, Color(0xFF0A84FF), Color(0xFF007AFF)),
     INDIGO(R.string.color_indigo, Color(0xFF5E5CE6), Color(0xFF5856D6)),
-    PURPLE(R.string.color_purple, Color(0xFFBF5AF2), Color(0xFF8944AB)),
     PINK(R.string.color_pink, Color(0xFFFF375F), Color(0xFFD30F45)),
     RED(R.string.color_red, Color(0xFFFF453A), Color(0xFFD70015)),
     ORANGE(R.string.color_orange, Color(0xFFFF9F0A), Color(0xFFC93400)),
@@ -62,32 +63,33 @@ data class Palette(
 
 private fun paletteFor(accent: Accent, dark: Boolean): Palette = if (dark) {
     Palette(
-        background = Color(0xFF000000),
-        surface = Color(0xFF1C1C1E),
-        raised = Color(0xFF2C2C2E),
-        separator = Color(0xFF38383A),
-        text = Color(0xFFFFFFFF),
-        textDim = Color(0xFF8E8E93),
+        background = Color(0xFF0B0712),
+        surface = Color(0xFF171021),
+        raised = Color(0xFF241936),
+        separator = Color(0xFF35264D),
+        text = Color(0xFFF5F0FF),
+        textDim = Color(0xFFA79BC0),
         accent = accent.dark,
-        onAccent = contentOn(accent.dark),
-        danger = Color(0xFFFF453A),
-        success = Color(0xFF30D158),
-        warning = Color(0xFFFFD60A),
+        // Dark violet is bright enough that near-black reads better on it than white.
+        onAccent = if (accent == Accent.PURPLE) Color(0xFF160A2B) else contentOn(accent.dark),
+        danger = Color(0xFFFF5A6E),
+        success = Color(0xFF4ADE80),
+        warning = Color(0xFFFACC15),
         isDark = true,
     )
 } else {
     Palette(
-        background = Color(0xFFF2F2F7),
+        background = Color(0xFFF6F2FC),
         surface = Color(0xFFFFFFFF),
-        raised = Color(0xFFE9E9EF),
-        separator = Color(0xFFD1D1D6),
-        text = Color(0xFF000000),
-        textDim = Color(0xFF6C6C70),
+        raised = Color(0xFFEDE5F8),
+        separator = Color(0xFFD9CCEB),
+        text = Color(0xFF190F2B),
+        textDim = Color(0xFF6E6285),
         accent = accent.light,
         onAccent = contentOn(accent.light),
-        danger = Color(0xFFFF3B30),
-        success = Color(0xFF248A3D),
-        warning = Color(0xFFB25000),
+        danger = Color(0xFFD92D48),
+        success = Color(0xFF1E8E4E),
+        warning = Color(0xFF9A5B00),
         isDark = false,
     )
 }
@@ -106,7 +108,7 @@ object Space {
     val xxl: Dp = 55.dp
 }
 
-private val LocalPalette = staticCompositionLocalOf { paletteFor(Accent.BLUE, dark = true) }
+private val LocalPalette = staticCompositionLocalOf { paletteFor(Accent.PURPLE, dark = true) }
 
 /** The palette of the current theme. */
 object AppTheme {
@@ -146,9 +148,9 @@ private val AppShapes = Shapes(
     extraLarge = RoundedCornerShape(55.dp),
 )
 
-/** Applies the app's look: colors from the chosen mode and accent, Geist type, soft corners. */
+/** Applies KERNOX's look: violet colors from the chosen mode and accent, Geist type, soft corners. */
 @Composable
-fun AimBuddyTheme(mode: ThemeMode, accent: Accent, content: @Composable () -> Unit) {
+fun KernoxTheme(mode: ThemeMode, accent: Accent, content: @Composable () -> Unit) {
     val dark = when (mode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.DARK -> true

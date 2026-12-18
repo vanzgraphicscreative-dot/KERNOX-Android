@@ -37,6 +37,8 @@ class AppUpdater(
 
     /** Asks GitHub for the project's releases and returns the update, or null when this is the newest. */
     fun findUpdate(): UpdateInfo? {
+        // An empty URL means this build has no repository of its own to take updates from yet.
+        if (releasesUrl.isBlank()) return null
         val current = AppVersion.parse(BuildConfig.AIMBUDDY_VERSION) ?: return null
         val json = Http.getText(releasesUrl, accept = "application/vnd.github+json", allowInsecure = allowInsecure)
         return ReleaseFeed.newest(json, current, BuildConfig.DEBUG)
@@ -53,7 +55,7 @@ class AppUpdater(
         if (!folder.mkdirs()) {
             throw IOException("Could not create ${folder.path}")
         }
-        val file = File(folder, "AimBuddy-${info.version}.apk")
+        val file = File(folder, "KERNOX-${info.version}.apk")
         var finished = false
         try {
             val digest = MessageDigest.getInstance("SHA-256")

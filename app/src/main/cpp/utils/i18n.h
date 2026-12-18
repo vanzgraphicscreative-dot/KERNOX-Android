@@ -174,12 +174,12 @@ enum class Key : int {
 // Rows are keys, columns are languages: kTranslations[key][language].
 inline const char* kTranslations[static_cast<int>(Key::Count)][static_cast<int>(Language::Count)] = {
     // English | 中文 | Русский
-    /* AppTitle */             {"AimBuddy v" AIMBUDDY_VERSION, "AimBuddy v" AIMBUDDY_VERSION, "AimBuddy v" AIMBUDDY_VERSION},
+    /* AppTitle */             {"KERNOX v" AIMBUDDY_VERSION, "KERNOX v" AIMBUDDY_VERSION, "KERNOX v" AIMBUDDY_VERSION},
     /* TabVisuals */           {"Visuals", "视觉", "Визуал"},
     /* TabAim */               {"Aim assist", "瞄准辅助", "Помощь"},
     /* TabInfo */              {"Info", "信息", "Инфо"},
     /* Close */                {"Close", "关闭", "Закрыть"},
-    /* StopService */          {"Stop AimBuddy", "停止 AimBuddy", "Остановить AimBuddy"},
+    /* StopService */          {"Stop KERNOX", "停止 KERNOX", "Остановить KERNOX"},
 
     /* ShowLabels */           {"Confidence labels", "置信度标签", "Метки уверенности"},
     /* ShowSnapLine */         {"Line to nearest target", "指向最近目标的连线", "Линия к ближайшей цели"},
@@ -244,9 +244,9 @@ inline const char* kTranslations[static_cast<int>(Key::Count)][static_cast<int>(
     /* ResponseDelay */        {"Response delay", "响应延迟", "Задержка отклика"},
     /* InvertVertical */       {"Invert vertical", "反转垂直方向", "Инвертировать вертикаль"},
     /* TouchAreaTitle */       {"Touch area", "触控区域", "Зона касания"},
-    /* TouchAreaHint */        {"AimBuddy's finger touches the screen inside this circle. Keep the circle on an empty part of the screen that you swipe to look around. Over a button such as fire or scope, the finger presses it, and the gun fires by itself.",
-                                "AimBuddy 的手指在这个圆圈内触摸屏幕。请把圆圈放在你滑动转视角的空白区域。如果圆圈盖住开火或开镜等按钮，手指会按下它，枪就会自己开火。",
-                                "Палец AimBuddy касается экрана внутри этого круга. Держите круг на пустом месте экрана, где вы проводите пальцем, чтобы осмотреться. Над кнопкой, например огня или прицела, палец нажимает её, и оружие стреляет само."},
+    /* TouchAreaHint */        {"KERNOX's finger touches the screen inside this circle. Keep the circle on an empty part of the screen that you swipe to look around. Over a button such as fire or scope, the finger presses it, and the gun fires by itself.",
+                                "KERNOX 的手指在这个圆圈内触摸屏幕。请把圆圈放在你滑动转视角的空白区域。如果圆圈盖住开火或开镜等按钮，手指会按下它，枪就会自己开火。",
+                                "Палец KERNOX касается экрана внутри этого круга. Держите круг на пустом месте экрана, где вы проводите пальцем, чтобы осмотреться. Над кнопкой, например огня или прицела, палец нажимает её, и оружие стреляет само."},
     /* AnchorX */              {"Position across", "水平位置", "Позиция по горизонтали"},
     /* AnchorY */              {"Position down", "垂直位置", "Позиция по вертикали"},
     /* AnchorSize */           {"Size", "大小", "Размер"},
@@ -295,7 +295,7 @@ inline const char* kTranslations[static_cast<int>(Key::Count)][static_cast<int>(
     /* ColourTolerance */      {"Colour tolerance", "颜色容差", "Допуск цвета"},
     /* ColourMinHeight */      {"Smallest target", "最小目标", "Наименьшая цель"},
 
-    /* InfoTitle */            {"AimBuddy (open source)", "AimBuddy(开源)", "AimBuddy (открытый код)"},
+    /* InfoTitle */            {"KERNOX (open source)", "KERNOX(开源)", "KERNOX (открытый код)"},
     /* InfoVersion */          {"Version: " AIMBUDDY_VERSION, "版本：" AIMBUDDY_VERSION, "Версия: " AIMBUDDY_VERSION},
     /* InfoOverlayFps */       {"Overlay frames per second", "悬浮层帧率", "Кадров оверлея в секунду"},
     /* InfoDetectionsPerSecond */ {"Detections per second", "每秒检测次数", "Обнаружений в секунду"},

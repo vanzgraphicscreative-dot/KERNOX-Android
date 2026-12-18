@@ -1,0 +1,42 @@
+KERNOX
+======
+
+KERNOX is a modified version of AimBuddy:
+
+    https://github.com/1337Xcode/AimBuddy
+
+Original copyright: Copyright (c) 2026 AimBuddy Contributors
+Original license: AimBuddy Community Free Use License v1.0 (see LICENSE)
+
+Changes made in KERNOX (2026-12-18)
+-----------------------------------
+
+- Renamed the app display name to KERNOX and updated user-visible strings, the
+  in-game ImGui title and notifications; package id is now `com.kernox`
+  (debug: `com.kernox.debug`).
+- Replaced the build-time TV-static launcher icon with a static violet KERNOX
+  icon (adaptive, themed/monochrome, and Android 12+ splash icon).
+- Recoloured the Compose UI and in-game ImGui overlay to a violet palette and
+  made violet the default accent. Light/dark themes now use violet-tinted
+  surfaces.
+- Added an offline product-key gate: 1-day free trial (started once per
+  install), 1-day trial key, 1-week key and 1-year key. Keys are ECDSA P-256
+  signed `KX1.<payload>.<signature>` tokens verified in the app; key generation
+  lives in `tools/kernox-keygen.mjs` and the private key stays out of git.
+- Added a License section to Settings and an activation screen shown before
+  the main app while no license or trial is active.
+- Added the `KERNOX - based on AimBuddy` credit in the app and updated links to
+  support KERNOX's own GitHub repository.
+- Added a GitHub Actions workflow (`.github/workflows/kernox-build.yml`) that
+  builds a debug APK and uploads it as an artifact. The upstream AimBuddy
+  release workflow (which needs upstream signing secrets) is kept but renamed
+  to `release-legacy.yml.disabled` so it does not run by accident.
+- `Project.OWNER`/`REPOSITORY` point at KERNOX's own GitHub repository
+  (`vanzgraphicscreative-dot/KERNOX-Android`, branch `main`); in-app self-update is
+  turned off automatically if they point at the upstream AimBuddy repo
+  (AimBuddy APKs cannot install over KERNOX).
+- Added `docs/KERNOX_KEYS.md` and README sections describing KERNOX, building,
+  product keys and phone setup.
+
+The original AimBuddy license (LICENSE) is unchanged and continues to apply.
+KERNOX is free and open source; it may not be sold or commercially monetized.

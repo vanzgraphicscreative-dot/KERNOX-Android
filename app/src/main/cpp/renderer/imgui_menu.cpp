@@ -179,20 +179,20 @@ ImVec4 rgb(uint32_t value, float alpha = 1.0f) {
                   static_cast<float>(value & 0xFF) / 255.0f, alpha);
 }
 
-/// The menu's look: one dark surface, one blue accent, soft corners, and controls sized for a finger.
+/// The menu's look: one deep violet surface, one violet accent, soft corners, and controls sized for a finger.
 void applyTheme() {
     ImGuiStyle& style = ImGui::GetStyle();
     style = ImGuiStyle();
     ImGui::StyleColorsDark(&style);
 
-    const ImVec4 background = rgb(0x0F1218, 0.98f);
-    const ImVec4 surface = rgb(0x171C24);
-    const ImVec4 raised = rgb(0x222935);
-    const ImVec4 raisedHover = rgb(0x2B3444);
-    const ImVec4 accent = rgb(0x6EA8FF);
-    const ImVec4 accentSoft = rgb(0x6EA8FF, 0.28f);
-    const ImVec4 text = rgb(0xE6EAF0);
-    const ImVec4 textDim = rgb(0x8B95A5);
+    const ImVec4 background = rgb(0x0D0714, 0.98f);
+    const ImVec4 surface = rgb(0x171021);
+    const ImVec4 raised = rgb(0x241936);
+    const ImVec4 raisedHover = rgb(0x33224D);
+    const ImVec4 accent = rgb(0xA78BFA);
+    const ImVec4 accentSoft = rgb(0xA78BFA, 0.28f);
+    const ImVec4 text = rgb(0xF5F0FF);
+    const ImVec4 textDim = rgb(0xA79BC0);
     const ImVec4 hairline = rgb(0xFFFFFF, 0.08f);
     const ImVec4 clear = rgb(0x000000, 0.0f);
 
@@ -215,7 +215,7 @@ void applyTheme() {
     colors[ImGuiCol_ScrollbarGrabActive] = accent;
     colors[ImGuiCol_CheckMark] = accent;
     colors[ImGuiCol_SliderGrab] = accent;
-    colors[ImGuiCol_SliderGrabActive] = rgb(0x9DC2FF);
+    colors[ImGuiCol_SliderGrabActive] = rgb(0xC4B0FF);
     colors[ImGuiCol_Button] = raised;
     colors[ImGuiCol_ButtonHovered] = raisedHover;
     colors[ImGuiCol_ButtonActive] = accentSoft;
@@ -456,7 +456,7 @@ void drawGameOverlay(const Settings& settings, const ImVec2& origin, int* bodyCo
                             g_picking.load(std::memory_order_relaxed);
     if (showGuides) {
         const float arm = 11.5f;
-        const ImU32 crossColor = clearOfTarget(IM_COL32(58, 156, 255, 240), settings);
+        const ImU32 crossColor = clearOfTarget(IM_COL32(167, 139, 250, 240), settings);
         list->AddLine(ImVec2(crosshair.x - arm, crosshair.y), ImVec2(crosshair.x + arm, crosshair.y), crossColor, 3.0f);
         list->AddLine(ImVec2(crosshair.x, crosshair.y - arm), ImVec2(crosshair.x, crosshair.y + arm), crossColor, 3.0f);
     }
@@ -1211,6 +1211,7 @@ bool drawInfoTab(Settings& s, int bodyCount) {
     ImGui::Text("%s: %.0f ms (%s)", T(Key::InfoDelay), stats.frameAgeMs, stats.backend);
     ImGui::Text("%s: %d", T(Key::InfoTargets), bodyCount);
     ImGui::Text("%s: %dx%d", T(Key::InfoScreen), g_windowWidth, g_windowHeight);
+    ImGui::TextDisabled("KERNOX - based on AimBuddy");
     ImGui::TextDisabled("github.com/1337XCode/AimBuddy");
     ImGui::Separator();
     ImGui::TextWrapped("%s", T(Key::InfoTip));
