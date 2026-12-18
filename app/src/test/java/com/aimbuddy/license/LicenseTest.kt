@@ -116,6 +116,39 @@ class LicenseTest {
     }
 
     @Test
+    fun verifiesKeyPastedWithHeaderWrappedLinesAndLookalikes() {
+        val parts = weekKey.split('.')
+        // Typographic dashes and a fullwidth underscore, as chat apps or phone keyboards may produce.
+        val typographic = parts[2].replace('-', '\u2013').replace('_', '\uFF3F')
+        val pasted = "# KERNOX 1 Week (7 days) - generated 2026-12-18\r\n" +
+            "KX1.${parts[1]}\u00A0.\r\n$typographic\r\n"
+        val check = LicenseVerifier.verify(pasted)
+        assertTrue(check is LicenseCheck.Valid)
+        assertEquals(LicensePlan.WEEK, (check as LicenseCheck.Valid).key.plan)
+        assertEquals(weekKey, check.key.canonical)
+    }
+
+    @Test
+    fun verifiesKeyWithTrailingProse() {
+        val check = LicenseVerifier.verify("$weekKey\nThis is my key, keep it safe")
+        assertTrue(check is LicenseCheck.Valid)
+        assertEquals(weekKey, (check as LicenseCheck.Valid).key.canonical)
+    }
+
+    @Test
+    fun truncatedKeyIsReportedAsIncomplete() {
+        val check = LicenseVerifier.verify(weekKey.dropLast(10))
+        assertTrue(check is LicenseCheck.Invalid)
+        assertEquals(LicenseError.INCOMPLETE, (check as LicenseCheck.Invalid).error)
+    }
+
+    @Test
+    fun cleanInputExtractsKeyFromClipboardText() {
+        assertEquals(weekKey, LicenseVerifier.cleanInput("  # KERNOX note\n${weekKey}\n"))
+        assertEquals(weekKey, LicenseVerifier.cleanInput("$weekKey thanks"))
+    }
+
+    @Test
     fun trialStartsOnceAndExpiresAfterOneDay() {
         val time = FakeTime()
         val repository = time.repository(InMemoryPreferences())

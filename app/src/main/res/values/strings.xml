@@ -273,8 +273,11 @@
     <string name="license_trial_used">The free trial has been used. Enter a product key to continue.</string>
     <string name="license_error_empty">Enter a product key.</string>
     <string name="license_error_invalid">That key is not valid. Check it and try again.</string>
-    <string name="license_error_signature">That key is not genuine.</string>
+    <string name="license_error_signature">That key is not genuine. Check that the whole key was copied, or generate a fresh key and use the Paste button.</string>
+    <string name="license_error_incomplete">That key is incomplete. Copy the whole key line and paste it with the Paste button.</string>
     <string name="license_error_expired">That key has already been used and its time has run out.</string>
+    <string name="license_paste_button">Paste key from clipboard</string>
+    <string name="license_paste_hint">Copy the whole key line, then tap Paste. Pasting with the phone keyboard can change letters in a key.</string>
     <string name="license_error_trial_used">The free trial has already been used.</string>
     <string name="license_status_group">License</string>
     <string name="license_plan_row">Plan</string>

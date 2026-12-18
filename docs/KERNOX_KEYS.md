@@ -60,6 +60,35 @@ working** until you paste the new public key into `License.kt` and rebuild the a
 
 Whitespace and line breaks are ignored when pasting. The key is case-sensitive after the `KX1.` prefix.
 
+## Activating a key on the phone
+
+1. On the PC, copy the **whole** key line (it is about 111-118 characters and has two dots).
+2. Send it to the phone as text, or open the key file on the phone.
+3. In KERNOX's activation screen, tap **Paste key from clipboard** and then **Activate**. The app
+   pulls out `KX1...` itself, so a pasted header, line breaks or trailing note are harmless.
+
+If you paste with the phone keyboard instead of the button, autocorrect can change letters in the
+key. The app maps common lookalikes (curly dashes, fullwidth characters, non-breaking spaces) and
+tries the few valid signature lengths, but it cannot repair arbitrary substitutions.
+
+## Troubleshooting "not genuine" / "incomplete"
+
+- **Generate keys from this repository folder** (`cd` into the folder that has `tools` and `app`):
+  `node tools/kernox-keygen.mjs key --plan week`.
+- **Check a key the way the app does:** `node tools/kernox-keygen.mjs verify KX1...`. It now
+  verifies against the public key embedded in
+  `app/src/main/java/com/aimbuddy/license/License.kt` and says `valid for this app` only when the
+  installed app will accept it.
+- **Never run `init` or `init --force` on a working setup.** That creates a new key pair; keys from
+  the old private key then stop working. `key` and `verify` now refuse/warn when
+  `tools/kernox-keys/private-key.pem` does not match the public key in `License.kt`.
+- If you lose `private-key.pem`, restore it from your backup. If you really must replace the key
+  pair, paste the new base64 line from `public-key.txt` into `License.kt` and rebuild/reinstall the
+  APK before handing out keys.
+- An `incomplete` error means only part of the key was pasted; copy the full line and use the Paste
+  button. A `not genuine` error on a full key usually means the key belongs to a different key pair
+  (see the previous point) or a character was changed.
+
 ## Enforcement and limits
 
 - Time left is counted with Android's monotonic boot clock (`SystemClock.elapsedRealtime()`).

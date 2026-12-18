@@ -26,6 +26,9 @@ enum class LicenseError {
     UNSUPPORTED_VERSION,
     UNKNOWN_PLAN,
     BAD_SIGNATURE,
+
+    /** The key has the right shape but is missing part of its signature, usually a cut-off copy. */
+    INCOMPLETE,
     KEY_EXPIRED,
     TRIAL_USED,
 }
@@ -52,27 +55,53 @@ sealed interface LicenseCheck {
  *
  * The matching private key is kept out of the repository (see tools/kernox-keygen.mjs). The public
  * key below can be shipped inside the APK: it verifies keys but cannot create them.
+ *
+ * Keys are often pasted from terminals or chat apps, which may add headers, line breaks, trailing
+ * text, non-breaking spaces or typographic dashes. [verify] therefore pulls `KX1...` out of the
+ * pasted text, maps the common lookalike characters back to ASCII, ignores whitespace, and tries the
+ * few possible ECDSA signature lengths when extra words follow the key.
  */
 object LicenseVerifier {
     const val PREFIX = "KX1"
     private const val PAYLOAD_SIZE = 9
 
+    // A DER ECDSA P-256 signature is 68..72 bytes, which is 91/92/94/95/96 unpadded base64url chars.
+    private const val MIN_SIG_BYTES = 68
+    private const val MAX_SIG_BYTES = 72
+    private const val MIN_SIG_CHARS = 91
+    private const val MAX_SIG_CHARS = 96
+    private val PLAUSIBLE_SIG_LENGTHS = intArrayOf(96, 95, 94, 92, 91)
+
     /** Base64 of the SubjectPublicKeyInfo DER for the KERNOX signing key. */
     const val PUBLIC_KEY_BASE64 = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEpx5TTOJjv4lPNjjtiuEJKJ+QF7xa95iaUtrJ/M6cnGtB6std05gCrpthTj74GyuP+Eambs0pdRaQVFd47iN0pA=="
 
-    private val whitespace = Regex("\\s+")
+    /**
+     * Pulls the key out of pasted text and returns the clean `KX1.<payload>.<signature>` form.
+     * When the input already verifies, the exact signed spelling is returned. Otherwise this returns
+     * the first key-shaped run (or the compacted text) so the user can see and edit it.
+     */
+    fun cleanInput(input: String): String {
+        val candidates = extractCandidates(input)
+        for (candidate in candidates) {
+            val check = verify(candidate)
+            if (check is LicenseCheck.Valid) return check.key.canonical
+        }
+        return candidates.firstOrNull() ?: compactForDisplay(input)
+    }
 
     fun verify(input: String, publicKeyBase64: String = PUBLIC_KEY_BASE64): LicenseCheck {
-        val compact = input.trim().replace(whitespace, "")
-        if (compact.isEmpty()) return LicenseCheck.Invalid(LicenseError.EMPTY)
+        if (normalizeCharacters(input).isBlank()) return LicenseCheck.Invalid(LicenseError.EMPTY)
 
-        val parts = compact.split('.')
-        if (parts.size != 3 || !parts[0].equals(PREFIX, ignoreCase = true)) {
-            return LicenseCheck.Invalid(LicenseError.MALFORMED)
-        }
-        val payload = decodeBase64Url(parts[1]) ?: return LicenseCheck.Invalid(LicenseError.MALFORMED)
-        val signatureBytes = decodeBase64Url(parts[2]) ?: return LicenseCheck.Invalid(LicenseError.MALFORMED)
-        if (payload.size != PAYLOAD_SIZE || signatureBytes.isEmpty()) {
+        val candidates = extractCandidates(input)
+        if (candidates.isEmpty()) return LicenseCheck.Invalid(LicenseError.MALFORMED)
+
+        val firstParts = candidates.first().split('.')
+        val payloadPart = firstParts[1]
+        val firstSignaturePart = firstParts[2]
+        if (firstSignaturePart.isEmpty()) return LicenseCheck.Invalid(LicenseError.MALFORMED)
+
+        val payload = decodeBase64Url(payloadPart) ?: return LicenseCheck.Invalid(LicenseError.MALFORMED)
+        if (payload.size != PAYLOAD_SIZE) {
             return LicenseCheck.Invalid(LicenseError.MALFORMED)
         }
         if ((payload[0].toInt() and 0xFF) != 1) {
@@ -94,27 +123,113 @@ object LicenseVerifier {
             String.format(Locale.US, "%02x", byte.toInt() and 0xFF)
         }
 
-        val payloadPart = parts[1]
-        val signaturePart = parts[2]
-        val valid = try {
-            val verifier = Signature.getInstance("SHA256withECDSA")
-            verifier.initVerify(publicKey(publicKeyBase64))
-            verifier.update("$PREFIX.$payloadPart".toByteArray(StandardCharsets.US_ASCII))
-            verifier.verify(signatureBytes)
+        val key = try {
+            publicKey(publicKeyBase64)
         } catch (_: Exception) {
-            false
+            return LicenseCheck.Invalid(LicenseError.BAD_SIGNATURE)
         }
-        if (!valid) return LicenseCheck.Invalid(LicenseError.BAD_SIGNATURE)
 
-        return LicenseCheck.Valid(
-            LicenseKey(
-                plan = plan,
-                issuedAtSeconds = issuedAt,
-                id = id,
-                canonical = "$PREFIX.$payloadPart.$signaturePart",
-            )
-        )
+        var longestSignature = 0
+        for (candidate in candidates) {
+            val signaturePart = candidate.substringAfterLast('.')
+            if (signaturePart.length > longestSignature) longestSignature = signaturePart.length
+            val signatureBytes = decodeBase64Url(signaturePart) ?: continue
+            if (signatureBytes.size !in MIN_SIG_BYTES..MAX_SIG_BYTES) continue
+
+            val valid = try {
+                val verifier = Signature.getInstance("SHA256withECDSA")
+                verifier.initVerify(key)
+                verifier.update("$PREFIX.$payloadPart".toByteArray(StandardCharsets.US_ASCII))
+                verifier.verify(signatureBytes)
+            } catch (_: Exception) {
+                false
+            }
+            if (valid) {
+                return LicenseCheck.Valid(
+                    LicenseKey(
+                        plan = plan,
+                        issuedAtSeconds = issuedAt,
+                        id = id,
+                        canonical = candidate,
+                    )
+                )
+            }
+        }
+
+        if (longestSignature < MIN_SIG_CHARS) {
+            return LicenseCheck.Invalid(LicenseError.INCOMPLETE)
+        }
+        return LicenseCheck.Invalid(LicenseError.BAD_SIGNATURE)
     }
+
+    /** Maps common keyboard/chat lookalikes to ASCII and turns all whitespace into plain spaces. */
+    private fun normalizeCharacters(input: String): String {
+        val out = StringBuilder(input.length)
+        for (raw in input) {
+            val ch = when (raw) {
+                in '\uFF01'..'\uFF5E' -> (raw.code - 0xFEE0).toChar() // fullwidth ASCII
+                '\u2010', '\u2011', '\u2012', '\u2013', '\u2014', '\u2015', '\u2212',
+                '\uFE58', '\uFE63', '\uFF0D' -> '-'
+                '\uFF3F' -> '_'
+                '\u00A0', '\u2007', '\u202F' -> ' '
+                '\u200B', '\u200C', '\u200D', '\u2060', '\uFEFF' -> continue // zero-width
+                else -> raw
+            }
+            out.append(if (ch.isWhitespace()) ' ' else ch)
+        }
+        return out.toString()
+    }
+
+    private fun compactForDisplay(input: String): String = normalizeCharacters(input)
+        .filterNot { it == ' ' || it == '=' }
+
+    /**
+     * Finds `KX1.<payload>.<signature>` inside arbitrary pasted text. Whitespace (including line
+     * breaks) is skipped inside the key, surrounding text before `KX1.` is ignored, and if words
+     * follow the signature they are trimmed off by trying the plausible signature lengths.
+     */
+    private fun extractCandidates(input: String): List<String> {
+        val cleaned = normalizeCharacters(input)
+        val start = cleaned.indexOf("$PREFIX.", ignoreCase = true)
+        if (start < 0) return emptyList()
+
+        var i = start + PREFIX.length + 1
+        val payload = StringBuilder()
+        while (i < cleaned.length && cleaned[i] != '.') {
+            val c = cleaned[i++]
+            if (c == ' ' || c == '=') continue
+            if (!isBase64Url(c)) return emptyList()
+            payload.append(c)
+        }
+        if (i >= cleaned.length || cleaned[i] != '.') return emptyList()
+        i++
+
+        val signature = StringBuilder()
+        while (i < cleaned.length && signature.length < MAX_SIG_CHARS) {
+            val c = cleaned[i++]
+            if (c == ' ' || c == '=') continue
+            if (!isBase64Url(c)) break
+            signature.append(c)
+        }
+
+        val payloadPart = payload.toString()
+        val fullSignature = signature.toString()
+        if (payloadPart.isEmpty() || fullSignature.isEmpty()) {
+            return listOf("$PREFIX.$payloadPart.$fullSignature")
+        }
+
+        val lengths = ArrayList<Int>(PLAUSIBLE_SIG_LENGTHS.size + 1)
+        if (fullSignature.length <= MAX_SIG_CHARS) lengths.add(fullSignature.length)
+        for (length in PLAUSIBLE_SIG_LENGTHS) {
+            if (length < fullSignature.length) lengths.add(length)
+        }
+        return lengths.distinct().map { length ->
+            "$PREFIX.$payloadPart.${fullSignature.take(length)}"
+        }
+    }
+
+    private fun isBase64Url(c: Char): Boolean =
+        c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '-' || c == '_'
 
     private fun decodeBase64Url(text: String): ByteArray? = try {
         Base64.getUrlDecoder().decode(text)

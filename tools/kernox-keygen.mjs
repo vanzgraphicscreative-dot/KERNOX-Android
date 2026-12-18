@@ -32,6 +32,7 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 const KEY_DIR = join(HERE, 'kernox-keys')
 const PRIVATE_KEY_PATH = join(KEY_DIR, 'private-key.pem')
 const PUBLIC_KEY_PATH = join(KEY_DIR, 'public-key.txt')
+const LICENSE_KT_PATH = join(HERE, '..', 'app', 'src', 'main', 'java', 'com', 'aimbuddy', 'license', 'License.kt')
 
 const PREFIX = 'KX1'
 const VERSION = 1
@@ -73,6 +74,39 @@ function publicKeyBase64(publicKey) {
     return publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
 }
 
+function embeddedPublicKeyBase64() {
+    try {
+        const source = readFileSync(LICENSE_KT_PATH, 'utf8')
+        const match = source.match(/PUBLIC_KEY_BASE64\s*=\s*"([^"]+)"/)
+        return match ? match[1] : null
+    } catch {
+        return null
+    }
+}
+
+/**
+ * Refuses to make keys that the built app would reject. The app verifies keys with the public key
+ * written into License.kt, so the private key in tools/kernox-keys must belong to that same pair.
+ */
+function requireMatchingKeyPair(privateKey) {
+    const publicKey = createPublicKey(privateKey)
+    const ownBase64 = publicKeyBase64(publicKey)
+    const embedded = embeddedPublicKeyBase64()
+    if (!embedded) {
+        fail(`cannot read the app's public key from ${LICENSE_KT_PATH}. Run this script from a full checkout of the KERNOX repository.`)
+    }
+    if (embedded !== ownBase64) {
+        fail(
+            'the signing key in tools/kernox-keys does NOT match the public key built into the app (License.kt).\n' +
+            'Keys made with this private key would be rejected as "not genuine".\n' +
+            'Fix: restore the original tools/kernox-keys/private-key.pem that belongs to this app build.\n' +
+            'If you really made a new key pair with "init --force", paste the new public key from\n' +
+            'tools/kernox-keys/public-key.txt into License.kt and rebuild/reinstall the APK first.',
+        )
+    }
+    return publicKey
+}
+
 function cmdInit(args) {
     const force = args.includes('--force')
     if (existsSync(PRIVATE_KEY_PATH) && !force) {
@@ -96,7 +130,15 @@ function cmdInit(args) {
 }
 
 function cmdPubkey() {
-    console.log(publicKeyBase64(loadPublicKey()))
+    const privateKey = loadPrivateKey()
+    const publicKey = createPublicKey(privateKey)
+    const ownBase64 = publicKeyBase64(publicKey)
+    const embedded = embeddedPublicKeyBase64()
+    console.log(ownBase64)
+    if (embedded && embedded !== ownBase64) {
+        console.error('WARNING: this public key does NOT match PUBLIC_KEY_BASE64 in License.kt.')
+        console.error('Keys signed with tools/kernox-keys/private-key.pem will be rejected by the app.')
+    }
 }
 
 function encodePayload(planCode, issuedAt) {
@@ -160,20 +202,60 @@ function cmdKey(args) {
     const count = Math.max(1, Math.floor(Number(flag(args, ['--count', '-n'], '1'))))
     if (!Number.isFinite(count)) fail('--count must be a number')
     const privateKey = loadPrivateKey()
+    const publicKey = requireMatchingKeyPair(privateKey)
     const plan = PLANS[planCode]
-    console.log(`# KERNOX ${plan.name} (${describeDuration(plan)}) - generated ${new Date().toISOString()}`)
+    const keys = []
     for (let i = 0; i < count; i++) {
-        console.log(makeKey(privateKey, planCode))
+        const key = makeKey(privateKey, planCode)
+        const check = verifyKey(publicKey, key)
+        if (!check.ok) fail(`generated key failed self-check (${check.reason})`)
+        keys.push(key)
     }
+    console.log(`# KERNOX ${plan.name} (${describeDuration(plan)}) - generated ${new Date().toISOString()}`)
+    for (const key of keys) console.log(key)
 }
 
 function cmdVerify(args) {
     const text = args.join(' ')
     if (!text) fail('usage: node tools/kernox-keygen.mjs verify <key>')
-    const result = verifyKey(loadPublicKey(), text)
-    if (!result.ok) fail(`invalid key (${result.reason})`)
+    const embeddedBase64 = embeddedPublicKeyBase64()
+    const privateKey = existsSync(PRIVATE_KEY_PATH) ? loadPrivateKey() : null
+    const ownBase64 = privateKey ? publicKeyBase64(createPublicKey(privateKey)) : null
+    const matches = !!embeddedBase64 && embeddedBase64 === ownBase64
+
+    // Verify the way the app does: against the public key embedded in License.kt.
+    let publicKey
+    if (embeddedBase64) {
+        publicKey = createPublicKey({
+            key: Buffer.from(embeddedBase64, 'base64'),
+            format: 'der',
+            type: 'spki',
+        })
+    } else if (privateKey) {
+        publicKey = createPublicKey(privateKey)
+    } else {
+        fail(`cannot read the app's public key from ${LICENSE_KT_PATH} or ${PRIVATE_KEY_PATH}`)
+    }
+
+    const result = verifyKey(publicKey, text)
+    if (!result.ok) {
+        if (embeddedBase64 && ownBase64 && !matches) {
+            fail(
+                `invalid for this app (${result.reason}).\n` +
+                'Also: tools/kernox-keys/private-key.pem does NOT match the public key in License.kt,\n' +
+                'so keys from this key pair will not activate the app. Restore the original private key.',
+            )
+        }
+        fail(`invalid key (${result.reason})`)
+    }
+    if (embeddedBase64 && ownBase64 && !matches) {
+        fail(
+            'key is signed correctly, but NOT for this app: the key pair in tools/kernox-keys does NOT\n' +
+            'match the public key in License.kt. Restore the original tools/kernox-keys/private-key.pem.',
+        )
+    }
     const plan = PLANS[result.planCode]
-    console.log(`valid: ${plan.name} (${describeDuration(plan)}), id ${result.id}, issued ${new Date(result.issuedAt * 1000).toISOString()}`)
+    console.log(`valid for this app: ${plan.name} (${describeDuration(plan)}), id ${result.id}, issued ${new Date(result.issuedAt * 1000).toISOString()}`)
 }
 
 const [command, ...rest] = process.argv.slice(2)

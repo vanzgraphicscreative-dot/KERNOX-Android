@@ -28,6 +28,13 @@ Changes made in KERNOX (2026-12-18)
   lives in `tools/kernox-keygen.mjs` and the private key stays out of git.
 - Added a License section to Settings and an activation screen shown before
   the main app while no license or trial is active.
+- Made product-key entry resilient to phone/chat copy-paste: the activation
+  screen has a "Paste key from clipboard" button, disables keyboard autocorrect
+  and capitalization, extracts `KX1...` from pasted headers/notes, ignores
+  whitespace and maps typographic dashes and fullwidth lookalikes. Short copies
+  now report an incomplete key instead of "not genuine". The key generator
+  refuses to print keys whose private key does not match the public key embedded
+  in `License.kt`, and `verify` checks keys with that embedded public key.
 - Hardened offline license timing: remaining time is tracked with the monotonic
   boot clock (`SystemClock.elapsedRealtime()`) so wall-clock changes do not
   extend or shorten a key, reboots are detected with the boot id and accounted

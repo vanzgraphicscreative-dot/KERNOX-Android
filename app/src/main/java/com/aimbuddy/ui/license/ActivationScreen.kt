@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -31,9 +32,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +45,7 @@ import com.aimbuddy.R
 import com.aimbuddy.license.LicenseError
 import com.aimbuddy.license.LicensePlan
 import com.aimbuddy.license.LicenseStatus
+import com.aimbuddy.license.LicenseVerifier
 import com.aimbuddy.ui.components.PillButton
 import com.aimbuddy.ui.components.screenPadding
 import com.aimbuddy.ui.theme.AppTheme
@@ -61,6 +66,7 @@ fun ActivationScreen(
     onDone: () -> Unit,
 ) {
     val palette = AppTheme.palette
+    val clipboard = LocalClipboardManager.current
     // While a license is active this screen was opened from Settings, so Back returns to the app.
     BackHandler(enabled = canDismiss, onBack = onDone)
     var keyInput by rememberSaveable { mutableStateOf("") }
@@ -167,6 +173,11 @@ fun ActivationScreen(
                     fontFamily = FontFamily.Monospace,
                     letterSpacing = 0.4.sp,
                 ),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii,
+                ),
                 isError = keyError != null,
                 minLines = 2,
                 maxLines = 4,
@@ -180,6 +191,31 @@ fun ActivationScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            Spacer(Modifier.height(Space.s))
+            PillButton(
+                text = stringResource(R.string.license_paste_button),
+                onClick = {
+                    val pasted = clipboard.getText()?.text.orEmpty()
+                    val cleaned = LicenseVerifier.cleanInput(pasted)
+                    if (cleaned.isNotEmpty()) {
+                        keyInput = cleaned
+                        keyError = null
+                    } else {
+                        keyError = LicenseError.EMPTY
+                    }
+                },
+                container = palette.raised,
+                content = palette.text,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(Space.xs))
+            Text(
+                text = stringResource(R.string.license_paste_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textDim,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(Space.m))
             PillButton(
                 text = stringResource(if (status.active) R.string.license_add_key_button else R.string.license_activate),
@@ -320,6 +356,7 @@ private fun errorText(error: LicenseError): String = stringResource(
         LicenseError.UNSUPPORTED_VERSION,
         LicenseError.UNKNOWN_PLAN -> R.string.license_error_invalid
         LicenseError.BAD_SIGNATURE -> R.string.license_error_signature
+        LicenseError.INCOMPLETE -> R.string.license_error_incomplete
         LicenseError.KEY_EXPIRED -> R.string.license_error_expired
         LicenseError.TRIAL_USED -> R.string.license_error_trial_used
     }
