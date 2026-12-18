@@ -504,20 +504,28 @@ private fun AppGroup(settings: SettingsView, appearance: Appearance, actions: Se
 @Composable
 private fun LicenseGroup(license: LicenseStatus, actions: SettingsActions) {
     val plan = license.plan
-    val expires = remember(license.expiresAtMillis) {
-        DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(license.expiresAtMillis))
+    val lifetime = license.isLifetime
+    val neverExpires = stringResource(R.string.license_never_expires)
+    val expires = remember(license.expiresAtMillis, lifetime) {
+        if (lifetime) {
+            neverExpires
+        } else {
+            DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(license.expiresAtMillis))
+        }
     }
     Group(title = stringResource(R.string.license_status_group), footer = stringResource(R.string.s_license_footer)) {
         row {
             ListRow(
                 title = stringResource(R.string.license_plan_row),
-                trailing = { RowValue(plan?.label ?: "—") },
+                trailing = { RowValue(plan?.label ?: "-") },
             )
         }
         row {
             ListRow(
                 title = stringResource(R.string.license_days_row),
-                trailing = { RowValue(stringResource(R.string.license_days_left, license.daysLeft())) },
+                trailing = {
+                    RowValue(if (lifetime) neverExpires else stringResource(R.string.license_days_left, license.daysLeft()))
+                },
             )
         }
         row {

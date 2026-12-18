@@ -13,9 +13,14 @@ data class LicenseStatus(
     val trialUsed: Boolean = false,
     val fromTrial: Boolean = false,
 ) {
+    /** True when a lifetime key is active: there is no expiry date. */
+    val isLifetime: Boolean get() = active && plan?.isLifetime == true
+
     /** Whole or partial days left, rounded up, so the last partial day still counts as 1. */
     fun daysLeft(nowMillis: Long = System.currentTimeMillis()): Int {
-        if (!active || expiresAtMillis <= nowMillis) return 0
+        if (!active) return 0
+        if (plan?.isLifetime == true) return Int.MAX_VALUE
+        if (expiresAtMillis <= nowMillis) return 0
         val remaining = expiresAtMillis - nowMillis
         return ((remaining + DAY_MILLIS - 1) / DAY_MILLIS).toInt().coerceAtLeast(1)
     }
@@ -56,7 +61,7 @@ class LicenseRepository internal constructor(
         val expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0L)
         val planName = prefs.getString(KEY_PLAN, null)
         val plan = LicensePlan.entries.firstOrNull { it.name == planName }
-        if (plan != null && expiresAt > now) {
+        if (plan != null && (expiresAt == EXPIRES_NEVER || expiresAt > now)) {
             return LicenseStatus(
                 active = true,
                 plan = plan,
@@ -114,12 +119,18 @@ class LicenseRepository internal constructor(
         }
 
         val storedExpires = prefs.getLong(KEY_EXPIRES_AT, 0L)
-        val base = maxOf(now, storedExpires)
-        val expiresAt = base + key.plan.days.toLong() * LicenseStatus.DAY_MILLIS
+        val expiresAt = when {
+            // A lifetime key upgrades any active plan and never runs out.
+            key.plan.isLifetime -> EXPIRES_NEVER
+            // Nothing outlasts lifetime, so a timed key added afterwards leaves it unchanged.
+            storedExpires == EXPIRES_NEVER -> EXPIRES_NEVER
+            else -> maxOf(now, storedExpires) + key.plan.days.toLong() * LicenseStatus.DAY_MILLIS
+        }
+        val plan = if (expiresAt == EXPIRES_NEVER) LicensePlan.LIFETIME.name else key.plan.name
         prefs.edit()
             .putLong(KEY_USED_PREFIX + fingerprint, now)
             .putLong(KEY_EXPIRES_AT, expiresAt)
-            .putString(KEY_PLAN, key.plan.name)
+            .putString(KEY_PLAN, plan)
             .apply()
         return ActivationResult.Success(status())
     }
@@ -134,5 +145,8 @@ class LicenseRepository internal constructor(
         private const val KEY_PLAN = "plan"
         private const val KEY_TRIAL_STARTED = "trial_started_at"
         private const val KEY_USED_PREFIX = "used_"
+
+        /** Stored expiry of a lifetime license. */
+        private const val EXPIRES_NEVER = Long.MAX_VALUE
     }
 }

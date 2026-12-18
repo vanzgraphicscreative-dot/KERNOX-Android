@@ -260,6 +260,8 @@
     <string name="license_active_subtitle">Add another key to extend your access.</string>
     <string name="license_active_detail">Expires %1$s</string>
     <string name="license_days_left">%1$d day(s) left</string>
+    <string name="license_never_expires">Never expires</string>
+    <string name="license_lifetime_detail">Lifetime license - never expires.</string>
     <string name="license_key_label">Product key</string>
     <string name="license_activate">Activate</string>
     <string name="license_add_key">Add or extend key</string>

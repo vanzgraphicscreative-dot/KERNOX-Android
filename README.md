@@ -15,7 +15,7 @@ On-device computer vision that finds players in a game and steers the view towar
 - **Violet UI** — violet is now the default accent and the Compose palette (light and dark) and the in-game ImGui menu are violet-tinted.
 - **New app icon / cover** — a static violet gradient icon with a white K monogram, a monochrome themed icon, and an Android 12+ splash icon.
 - **Renamed to KERNOX** — launcher name, notifications, menu title, strings (English, Russian, Chinese) and log headers. Package id is `com.kernox` (`com.kernox.debug` for debug builds), so KERNOX installs beside the original AimBuddy.
-- **Product keys** — offline ECDSA P-256 signed keys with three plans: **1-day trial**, **1 week** and **1 year**, plus a one-time free 24-hour in-app trial. The app opens on an activation screen until a key or the trial is active. Keys are generated with `tools/kernox-keygen.mjs`; see [docs/KERNOX_KEYS.md](docs/KERNOX_KEYS.md).
+- **Product keys** — offline ECDSA P-256 signed keys with the plans **1-day trial**, **1 week**, **1 year** and **lifetime** (owner key, keep private), plus a one-time free 24-hour in-app trial. The app opens on an activation screen until a key or the trial is active. Keys are generated with `tools/kernox-keygen.mjs`; see [docs/KERNOX_KEYS.md](docs/KERNOX_KEYS.md).
 - **Settings → License** shows the current plan and time left, with a button to enter another key (a new key extends the current expiry).
 - **GitHub Actions** — `.github/workflows/kernox-build.yml` runs the unit tests and builds a debug APK on every push (artifact `kernox-debug-apk`).
 
@@ -49,6 +49,7 @@ Model weights are **not** bundled in the APK; download them in the app under **M
 node tools/kernox-keygen.mjs key --plan trial   # 1 day from activation
 node tools/kernox-keygen.mjs key --plan week    # 7 days from activation
 node tools/kernox-keygen.mjs key --plan year    # 365 days from activation
+node tools/kernox-keygen.mjs key --plan lifetime # never expires (owner/private key)
 node tools/kernox-keygen.mjs verify KX1.xxxx.yyyy
 ```
 

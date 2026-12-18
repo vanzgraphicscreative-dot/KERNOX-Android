@@ -20,7 +20,8 @@ Changes made in KERNOX (2026-12-18)
   made violet the default accent. Light/dark themes now use violet-tinted
   surfaces.
 - Added an offline product-key gate: 1-day free trial (started once per
-  install), 1-day trial key, 1-week key and 1-year key. Keys are ECDSA P-256
+  install), 1-day trial key, 1-week key, 1-year key and a non-expiring
+  lifetime key (plan code `L`, intended for the owner; keep it private). Keys are ECDSA P-256
   signed `KX1.<payload>.<signature>` tokens verified in the app; key generation
   lives in `tools/kernox-keygen.mjs` and the private key stays out of git.
 - Added a License section to Settings and an activation screen shown before

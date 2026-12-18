@@ -2,6 +2,7 @@ package com.aimbuddy.ui.license
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -124,7 +125,11 @@ fun ActivationScreen(
             )
             Spacer(Modifier.height(Space.l))
 
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.s)) {
+            // Scrolls sideways on narrow phones so all four plan badges stay readable.
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(Space.s),
+            ) {
                 LicensePlan.entries.forEach { plan -> PlanChip(plan.label) }
             }
             Spacer(Modifier.height(Space.xl))
@@ -281,16 +286,29 @@ private fun ActiveCard(status: LicenseStatus) {
             style = MaterialTheme.typography.titleMedium,
             color = palette.accent,
         )
-        Text(
-            text = stringResource(R.string.license_active_detail, expires),
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.text,
-        )
-        Text(
-            text = stringResource(R.string.license_days_left, status.daysLeft()),
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.textDim,
-        )
+        if (status.isLifetime) {
+            Text(
+                text = stringResource(R.string.license_lifetime_detail),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.text,
+            )
+            Text(
+                text = stringResource(R.string.license_never_expires),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textDim,
+            )
+        } else {
+            Text(
+                text = stringResource(R.string.license_active_detail, expires),
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.text,
+            )
+            Text(
+                text = stringResource(R.string.license_days_left, status.daysLeft()),
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textDim,
+            )
+        }
     }
 }
 

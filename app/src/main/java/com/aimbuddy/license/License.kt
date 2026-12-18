@@ -13,6 +13,11 @@ enum class LicensePlan(val code: Char, val days: Int, val label: String) {
     TRIAL('T', 1, "1-Day Trial"),
     WEEK('W', 7, "1 Week"),
     YEAR('Y', 365, "1 Year"),
+
+    /** Never expires once activated. [days] is 0 because it has no end date. */
+    LIFETIME('L', 0, "Lifetime");
+
+    val isLifetime: Boolean get() = this == LIFETIME
 }
 
 enum class LicenseError {
@@ -41,8 +46,8 @@ sealed interface LicenseCheck {
 /**
  * Offline product-key verification.
  *
- * A key looks like `KX1.<payload>.<signature>`. The payload is 9 bytes (version, plan letter,
- * 4-byte issue time, 3-byte id) as unpadded base64url. The signature is an ASN.1 DER ECDSA P-256
+ * A key looks like `KX1.<payload>.<signature>`. The payload is 9 bytes (version, plan letter
+ * `T`/`W`/`Y`/`L`, 4-byte issue time, 3-byte id) as unpadded base64url. The signature is an ASN.1 DER ECDSA P-256
  * / SHA-256 signature over the ASCII text `KX1.<payload>`, also unpadded base64url.
  *
  * The matching private key is kept out of the repository (see tools/kernox-keygen.mjs). The public
@@ -78,6 +83,7 @@ object LicenseVerifier {
             LicensePlan.TRIAL.code -> LicensePlan.TRIAL
             LicensePlan.WEEK.code -> LicensePlan.WEEK
             LicensePlan.YEAR.code -> LicensePlan.YEAR
+            LicensePlan.LIFETIME.code -> LicensePlan.LIFETIME
             else -> return LicenseCheck.Invalid(LicenseError.UNKNOWN_PLAN)
         }
         val issuedAt = ((payload[2].toLong() and 0xFF) shl 24) or

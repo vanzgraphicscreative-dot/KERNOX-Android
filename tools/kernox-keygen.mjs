@@ -10,9 +10,11 @@
  *   node tools/kernox-keygen.mjs pubkey
  *   node tools/kernox-keygen.mjs key --plan week
  *   node tools/kernox-keygen.mjs key --plan year --count 5
+ *   node tools/kernox-keygen.mjs key --plan lifetime
  *   node tools/kernox-keygen.mjs verify KX1.xxxxx.yyyyy
  *
- * Plans: trial/day/1d = 1 day, week/7d = 7 days, year/365d = 365 days.
+ * Plans: trial/day/1d = 1 day, week/7d = 7 days, year/365d = 365 days,
+ * lifetime/life/forever = never expires (keep lifetime keys private).
  */
 import {
     createPrivateKey,
@@ -37,11 +39,17 @@ const PLANS = {
     T: { name: '1-Day Trial', days: 1 },
     W: { name: '1 Week', days: 7 },
     Y: { name: '1 Year', days: 365 },
+    L: { name: 'Lifetime', days: 0 }, // 0 days = never expires
 }
 const PLAN_ALIASES = {
     trial: 'T', t: 'T', day: 'T', '1d': 'T', '1day': 'T',
     week: 'W', w: 'W', '7d': 'W',
     year: 'Y', y: 'Y', '1y': 'Y', '365d': 'Y',
+    lifetime: 'L', life: 'L', l: 'L', forever: 'L', never: 'L',
+}
+
+function describeDuration(plan) {
+    return plan.days === 0 ? 'never expires' : `${plan.days} day${plan.days === 1 ? '' : 's'}`
 }
 
 function fail(message) {
@@ -148,12 +156,12 @@ function flag(args, names, fallback) {
 function cmdKey(args) {
     const rawPlan = String(flag(args, ['--plan', '-p'], 'week')).toLowerCase()
     const planCode = PLAN_ALIASES[rawPlan]
-    if (!planCode) fail(`unknown plan "${rawPlan}". Use trial, week or year.`)
+    if (!planCode) fail(`unknown plan "${rawPlan}". Use trial, week, year or lifetime.`)
     const count = Math.max(1, Math.floor(Number(flag(args, ['--count', '-n'], '1'))))
     if (!Number.isFinite(count)) fail('--count must be a number')
     const privateKey = loadPrivateKey()
     const plan = PLANS[planCode]
-    console.log(`# KERNOX ${plan.name} (${plan.days} day${plan.days === 1 ? '' : 's'}) - generated ${new Date().toISOString()}`)
+    console.log(`# KERNOX ${plan.name} (${describeDuration(plan)}) - generated ${new Date().toISOString()}`)
     for (let i = 0; i < count; i++) {
         console.log(makeKey(privateKey, planCode))
     }
@@ -165,7 +173,7 @@ function cmdVerify(args) {
     const result = verifyKey(loadPublicKey(), text)
     if (!result.ok) fail(`invalid key (${result.reason})`)
     const plan = PLANS[result.planCode]
-    console.log(`valid: ${plan.name} (${plan.days} day${plan.days === 1 ? '' : 's'}), id ${result.id}, issued ${new Date(result.issuedAt * 1000).toISOString()}`)
+    console.log(`valid: ${plan.name} (${describeDuration(plan)}), id ${result.id}, issued ${new Date(result.issuedAt * 1000).toISOString()}`)
 }
 
 const [command, ...rest] = process.argv.slice(2)

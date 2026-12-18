@@ -11,8 +11,11 @@ server is needed. The private signing key never leaves the machine you generate 
 | 1-Day Trial (free trial key or in-app trial button) | `T` | 1 day (24 h) |
 | 1 Week | `W` | 7 days |
 | 1 Year | `Y` | 365 days |
+| Lifetime | `L` | Never expires |
 
 Time starts when a key is **first activated** on the phone, not when it was generated.
+A lifetime key upgrades any active plan and never expires; adding a timed key afterwards leaves it
+unchanged. Treat lifetime keys as owner/private keys: anyone who has the key string can activate it.
 Re-entering the same key never restarts or extends it. Entering a new key while a license is active
 extends it from the current expiry date. The in-app free trial starts from the button tap and can
 only be used once per install.
@@ -32,6 +35,7 @@ node tools/kernox-keygen.mjs pubkey
 node tools/kernox-keygen.mjs key --plan trial
 node tools/kernox-keygen.mjs key --plan week
 node tools/kernox-keygen.mjs key --plan year --count 10
+node tools/kernox-keygen.mjs key --plan lifetime   # never expires; keep private
 
 # Check a key
 node tools/kernox-keygen.mjs verify KX1.xxxxx.yyyyy
@@ -49,7 +53,7 @@ working** until you paste the new public key into `License.kt` and rebuild the a
 
 `KX1.<payload>.<signature>`
 
-- `payload` — 9 bytes, unpadded base64url: version (`1`), plan letter (`T`/`W`/`Y`), issue time
+- `payload` — 9 bytes, unpadded base64url: version (`1`), plan letter (`T`/`W`/`Y`/`L`), issue time
   (4 bytes big-endian Unix seconds), 3 random id bytes.
 - `signature` — ECDSA P-256 with SHA-256, ASN.1 DER, unpadded base64url, over the ASCII text
   `KX1.<payload>`.

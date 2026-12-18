@@ -12,6 +12,7 @@ class LicenseTest {
     private val trialKey = "KX1.AVRrJIMxZgZ2.MEUCIQDLPMB6QFYzYztPGKUvujwaKP7JKnXft1wVCoGfx2vsAgIgEWWwIqjDd4fyxJ7wBVh6kNlCTnFQ60gYlOEnGGnoxGo"
     private val weekKey = "KX1.AVdrJIMxYP8e.MEUCIEc-E_Cu6Bp2TiGOmhxJ_jZ68rWXFCBva8ZEUwyapCH1AiEAl1mkA0OGMTL51gReCtB4evouMs33jHwQ9xe0VpcumoQ"
     private val yearKey = "KX1.AVlrJIMx01OT.MEYCIQDzLwOa9z4SdGBLaSUu9P9oCLWyhszCiWrCgDJdOlEiKgIhAO-ut5VKY65r1vZSn93bM6jvYkQoLs9lmC5t8F-T1T6a"
+    private val lifetimeKey = "KX1.AUxrJIz1XcOK.MEUCIB8cnctkQ9wV4jMMNkc9Bht_j56CYTk65BNmAMeJhdflAiEAnmMYN8eTXSNSV9W5lOP_2l1m5Y2thlodth8RjLcDhMc"
 
     @Test
     fun verifiesEachPlan() {
@@ -26,6 +27,49 @@ class LicenseTest {
         val year = LicenseVerifier.verify(yearKey) as LicenseCheck.Valid
         assertEquals(LicensePlan.YEAR, year.key.plan)
         assertEquals(365, year.key.plan.days)
+
+        val lifetime = LicenseVerifier.verify(lifetimeKey) as LicenseCheck.Valid
+        assertEquals(LicensePlan.LIFETIME, lifetime.key.plan)
+        assertTrue(lifetime.key.plan.isLifetime)
+    }
+
+    @Test
+    fun lifetimeKeyNeverExpires() {
+        val prefs = InMemoryPreferences()
+        var now = 1_800_000_000_000L
+        val repository = LicenseRepository(prefs) { now }
+
+        val activated = repository.activateKey(lifetimeKey) as ActivationResult.Success
+        assertTrue(activated.status.active)
+        assertTrue(activated.status.isLifetime)
+        assertEquals(LicensePlan.LIFETIME, activated.status.plan)
+        assertEquals(Long.MAX_VALUE, activated.status.expiresAtMillis)
+        assertEquals(Int.MAX_VALUE, activated.status.daysLeft(now))
+
+        // A hundred years later it is still active.
+        now += 100L * 365L * LicenseStatus.DAY_MILLIS
+        val later = repository.status()
+        assertTrue(later.active)
+        assertTrue(later.isLifetime)
+        assertEquals(Int.MAX_VALUE, later.daysLeft(now))
+    }
+
+    @Test
+    fun lifetimeKeyUpgradesTimedPlanAndIsNotDowngraded() {
+        val prefs = InMemoryPreferences()
+        var now = 1_800_000_000_000L
+        val repository = LicenseRepository(prefs) { now }
+
+        repository.activateKey(weekKey)
+        val upgraded = repository.activateKey(lifetimeKey) as ActivationResult.Success
+        assertTrue(upgraded.status.isLifetime)
+        assertEquals(Long.MAX_VALUE, upgraded.status.expiresAtMillis)
+
+        // Adding a timed key afterwards leaves the lifetime license in place.
+        val afterYear = repository.activateKey(yearKey) as ActivationResult.Success
+        assertTrue(afterYear.status.isLifetime)
+        assertEquals(LicensePlan.LIFETIME, afterYear.status.plan)
+        assertEquals(Long.MAX_VALUE, afterYear.status.expiresAtMillis)
     }
 
     @Test
